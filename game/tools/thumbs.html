@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Model renderer (development tool)</title>
+<canvas id="c" width="256" height="256"></canvas>
+<script type="module">
+// Renders every model on a transparent background. Driven by tools/thumbs.mjs.
+import * as pc from '../vendor/playcanvas.min.mjs';
+import { createAssets } from '../src/render/assets.js';
+import { ELEMENTS } from '../src/render/catalog.js';
+import { UI_MODELS } from '../src/render/ui-models.js';
+import { WEAR, createCreature } from '../src/render/narly.js';
+
+const canvas = document.getElementById('c');
+const app = new pc.Application(canvas, { graphicsDeviceOptions: { antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false } });
+const assets = createAssets(app);
+const camera = new pc.Entity();
+camera.addComponent('camera', { fov: 26, clearColor: new pc.Color(0, 0, 0, 0), toneMapping: pc.TONEMAP_NEUTRAL, nearClip: 0.5, farClip: 100 });
+camera.camera.layers = camera.camera.layers.filter((l) => l !== pc.LAYERID_SKYBOX);
+app.root.addChild(camera);
+for (const [euler, intensity, colour] of [[[40, 28, 0], 1.25, '#fff2dc'], [[25, -150, 0], 1.1, '#9fd4ff']]) {
+    const light = new pc.Entity();
+    light.addComponent('light', { type: 'directional', intensity, color: new pc.Color().fromString(colour) });
+    light.setEulerAngles(...euler);
+    app.root.addChild(light);
+}
+app.start();
+
+let shown = null;
+/** `size` is the picture's pixel size; `hero` renders Narly wearing the given list. */
+window.render = async (id, { size = 160, hero = null } = {}) => {
+    shown?.destroy();
+    canvas.width = canvas.height = size;
+    app.graphicsDevice.setResolution(size, size);
+    if (hero) {
+        const creature = createCreature(app, assets, hero);
+        creature.update(0.016, { mode: 'idle' });
+        shown = creature.root;
+    } else {
+        shown = assets.model(`thumb:${id}`, UI_MODELS[id.slice(3)] || WEAR[id] || ELEMENTS[id], null);
+        shown.setEulerAngles(...(id.startsWith('ui-') ? [10, id === 'ui-home' || id === 'ui-chest' ? -24 : -14, 0] : [8, -18, 0]));
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // Frame the model from its bounding box.
+    const box = new pc.BoundingBox();
+    const meshes = shown.findComponents('render').flatMap((r) => r.meshInstances);
+    box.copy(meshes[0].aabb);
+    for (const m of meshes) box.add(m.aabb);
+    const radius = Math.max(box.halfExtents.x, box.halfExtents.y) * (hero ? 1.02 : 1.08);
+    camera.setPosition(box.center.x, box.center.y, box.center.z + radius / Math.tan(13 * Math.PI / 180) + box.halfExtents.z);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+    return canvas.toDataURL('image/png');
+};
+window.ids = { elements: Object.keys(ELEMENTS), wear: Object.keys(WEAR), ui: Object.keys(UI_MODELS).map((k) => `ui-${k}`) };
+</script>
