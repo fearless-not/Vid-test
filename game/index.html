@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#2f8df0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>Narly Aloft</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <canvas id="game-canvas" aria-label="Narly Aloft game"></canvas>
+    <div id="loading">Fluffing the clouds…</div>
+
+    <div id="blind" hidden></div>
+    <div id="frost" hidden aria-hidden="true"></div>
+    <div id="rotate" role="alert"><div class="phone"></div><b>Turn your phone sideways</b><span>Narly flies in widescreen.</span></div>
+    <div id="deep" hidden aria-hidden="true"><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path fill="#04142b" d="M0 200V90l40-35 30 40 25-70 35 95 60 20 50-30 55 50 90 10 70-40 40 20 60 15 50-45 30 15 35-90 30 70 40-30 30 55 30-20v70Z"/><g stroke="#0d3550" stroke-width="9" stroke-linecap="round" fill="none"><path d="M180 200v-50l-20-30m20 45 22-28M520 200v-45l18-28m-18 40-22-24M300 200q-18-30 0-55t0-50"/></g></svg></div>
+    <div id="hud" hidden>
+        <div class="top">
+            <button class="round" data-action="pause" aria-label="Pause"><i data-icon="pause"></i></button>
+            <div class="distance"><span><b id="hud-distance">0</b><small>m</small></span><em id="hud-best">BEST 0 m</em></div>
+            <div class="counters">
+                <div id="hud-snacks" class="pill"><i data-icon="snack"></i><span id="hud-snack-count">4</span><small class="max">/12</small></div>
+                <div class="pill small"><i data-icon="coin"></i><span id="hud-coins">0</span></div>
+            </div>
+        </div>
+        <div id="hud-altitude" aria-label="Height"></div>
+        <div id="hud-ladder" hidden role="status"><div class="row"><b id="ladder-count">×2</b><span>COMBO</span></div><div id="ladder-pips"></div><small id="ladder-next"></small><div class="timer"><i id="ladder-time"></i></div></div>
+        <div id="hud-rush" hidden><b>TACO TURBO!</b><span>TAP FAST!</span></div>
+    </div>
+    <div id="popups"></div>
+    <div id="hint" hidden></div>
+    <div id="toast" hidden></div>
+    <div id="banner" hidden></div>
+    <div id="countdown" hidden></div>
+
+    <section data-screen="menu" hidden>
+        <div class="menu-top">
+            <button class="round" data-action="settings" aria-label="Settings"><i data-icon="gear"></i></button>
+            <button class="round full" data-action="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#0d4a68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="stats">
+                <div class="pill"><small>BEST</small><span id="menu-best">0 m</span></div>
+                <div class="pill"><i data-icon="coin"></i><span id="menu-coins">0</span></div>
+            </div>
+        </div>
+        <h1 class="logo" aria-label="Narly Aloft"><span class="word" aria-hidden="true"><i>N</i><i>a</i><i>r</i><i>l</i><i>y</i></span><span class="sub" aria-hidden="true">ALOFT</span></h1>
+        <div class="menu-buttons">
+            <button class="chest" data-action="shop" aria-label="Shop"><i data-icon="chest"></i></button>
+            <button class="big" data-action="play" data-primary>PLAY</button>
+        </div>
+    </section>
+
+    <section data-screen="hud" hidden></section>
+
+    <section data-screen="pause" class="modal" hidden>
+        <div class="panel">
+            <h2>Paused</h2>
+            <button class="primary" data-action="resume" data-primary>Resume</button>
+            <button data-action="restart">Start over</button>
+            <button data-action="settings">Settings</button>
+            <button data-action="menu">Home</button>
+        </div>
+    </section>
+
+    <section data-screen="settings" class="modal" hidden>
+        <div class="panel">
+            <h2>Settings</h2>
+            <label>Music <input type="range" id="set-music" min="0" max="100" step="5"></label>
+            <label>Sounds <input type="range" id="set-sfx" min="0" max="100" step="5"></label>
+            <div class="setting">Screen shake <button id="set-shake" data-action="toggleShake">On</button></div>
+            <div class="setting">Tips <button id="set-hints" data-action="toggleHints">On</button></div>
+            <div class="setting">Graphics <button id="set-quality" data-action="toggleQuality">High</button></div>
+            <button data-action="help">How to play</button>
+            <button class="primary" data-action="closeSettings" data-primary>Done</button>
+            <button id="set-reset" class="danger" data-action="reset">Erase progress</button>
+        </div>
+    </section>
+
+    <section data-screen="help" class="modal" hidden>
+        <div class="panel">
+            <h2>How to play</h2>
+            <ul>
+                <li><b>Tap, click or Space</b> to launch, then to jump. Each jump eats one <b>taco</b>.</li>
+                <li>Land on <b>clouds</b> and bump into friendly things for free bounces.</li>
+                <li>Bounce off things in a row for <b>combos</b>. Some sets of three, or any three of one family (diner, farm, bath, jungle), make a <b>special combo</b>. Follow the sand dollars.</li>
+                <li>Bounces and power-ups in quick succession climb a <b>combo</b>: Triple, Quad, Penta and Mega. Follow a trail of power-ups to finish a named run.</li>
+                <li>When a <b>crow</b> flashes a warning it is about to dive: tap to get out of its way.</li>
+                <li>You can carry at most <b>12 tacos</b>, so spend them wisely.</li>
+                <li>A <b>flaming taco</b> starts Taco Turbo: tap fast and blast through everything.</li>
+                <li>Grab a <b>vehicle</b> to ride it. Espresso gives a dash; portals shuffle your outfit.</li>
+                <li>Climb through <b>Harbour Sky, Sunset Heights, Groovetopia and Outer Space</b>. Wear a <b>snorkel</b> to dive under the sea.</li>
+                <li>Open the <b>shop</b> to add more things to the sky.</li>
+            </ul>
+            <button class="primary" data-action="closeHelp" data-primary>Got it</button>
+        </div>
+    </section>
+
+    <section data-screen="over" class="modal" hidden>
+        <div class="panel">
+            <div class="stage">
+                <button class="square over-home" data-action="menu" aria-label="Home"><i data-icon="home"></i></button>
+                <div class="over-purse" aria-label="Sand dollar purse"><i data-icon="coin"></i><span id="over-total">0</span></div>
+                <div class="over-flag"><i data-icon="flag"></i></div>
+                <p class="over-label"><span>DISTANCE</span></p>
+                <div class="result" id="over-distance">0 m</div>
+                <div class="earned" aria-label="Sand dollars earned"><span id="over-coins">+0</span><i data-icon="coin"></i></div>
+                <div class="over-best"><i data-icon="medal"></i><b id="over-best">0 m</b></div>
+                <div id="over-record" class="record">NEW RECORD!</div>
+                <p class="over-stats"><span id="over-title">Splashdown!</span> Highest <b id="over-height">0 m</b></p>
+                <div id="over-ice"><span id="over-alert" class="alert" title="You can buy something" hidden>!</span></div>
+                <button class="square chest" data-action="shop" aria-label="Shop"><i data-icon="chest"></i></button>
+                <button class="primary again" data-action="restart" data-primary aria-label="Play again"><svg viewBox="0 0 64 64"><path d="M47 21A19 19 0 1 0 51 33" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M37 22h18V5Z" fill="currentColor"/></svg></button>
+            </div>
+        </div>
+    </section>
+
+    <section data-screen="shop" hidden>
+        <div class="shop-head">
+            <div class="shop-nav">
+                <button class="square" data-action="closeShop" aria-label="Home"><i data-icon="home"></i></button>
+                <button class="square" data-action="shopPlay" data-primary aria-label="Play"><svg viewBox="0 0 64 64"><path d="M47 21A19 19 0 1 0 51 33" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M36 23h20V4Z" fill="currentColor"/></svg></button>
+            </div>
+        </div>
+        <div class="pill shop-purse"><i data-icon="coin"></i><span id="shop-coins">0</span></div>
+        <div id="shop-preview-label"><span id="shop-preview-name"></span><small id="shop-preview-desc"></small><div id="shop-preview-stats"></div></div>
+        <div class="shop-panel">
+            <div id="shop-list"></div>
+        </div>
+    </section>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

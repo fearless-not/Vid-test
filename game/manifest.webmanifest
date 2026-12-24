@@ -1,0 +1,10 @@
+{
+  "name": "Narly Aloft",
+  "short_name": "Narly",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1fa6d0",
+  "theme_color": "#0d4a68",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
