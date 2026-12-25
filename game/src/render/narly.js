@@ -205,17 +205,15 @@ export function createCreature(app, assets, wearing = []) {
         }
     }, lids);
 
-    // The mouth: a wide grin with a lolling tongue when he is having fun, a round gasp in trouble.
+    // The mouth: a wide grin on the side the camera sees, with one tongue lolling out of it.
     const mouth = joint(1.0, -0.27, 0);
     part('mouth', (b) => {
-        for (const s of [-1, 1]) {
-            b.sphere('#4a0830', 0.25, { pos: [0, -0.04, s * 0.43], scale: [1.3, 0.85, 0.6] }, 24);
-            b.rbox('#ffffff', 0.34, 0.07, 0.08, { pos: [0.02, 0.11, s * 0.55], rot: [0, 0, 8] }, 0.4);
-        }
+        b.sphere('#4a0830', 0.3, { pos: [0.0, -0.07, 0.34], scale: [1.0, 1.0, 1.4] }, 28);
+        b.rbox('#ffffff', 0.34, 0.1, 0.5, { pos: [0.1, 0.07, 0.4], rot: [0, 0, 6] }, 0.45);
     }, mouth);
-    const tongue = joint(0.06, -0.14, 0, mouth);
+    const tongue = joint(0.06, -0.15, 0.36, mouth);
     part('tongue', (b) => {
-        for (const s of [-1, 1]) b.sweep('#ff4f7a', [[-0.08, 0, s * 0.54], [0.1, -0.1, s * 0.62], [0.16, -0.34, s * 0.6]], [0.11, 0.1, 0.055], {});
+        b.sweep('#ff4f7a', [[-0.08, 0.04, 0], [0.08, -0.1, 0.01], [0.16, -0.38, 0.05]], [0.11, 0.095, 0.05], {});
     }, tongue);
     mouth.enabled = false;
 
