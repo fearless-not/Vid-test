@@ -9,15 +9,13 @@ import { cloudModel } from './scenery.js';
 
 /** Where each decoration hangs: screen fractions, depth and size. Mostly around the panel's edges. */
 const DECOR = [
-    { kind: 'donut', hex: '#ffe14d', wide: [0.08, 0.09], tall: [0.13, 0.1], z: 1.5, size: 0.55, i: 0 },
-    { kind: 'cloud', wide: [0.05, 0.4], tall: [0.06, 0.4], z: -6, size: 1.05, i: 1 },
-    { kind: 'cloud', wide: [0.94, 0.09], tall: [0.92, 0.09], z: -8, size: 1.25, i: 2 },
-    { kind: 'donut', hex: '#ff5f9b', wide: [0.94, 0.42], tall: [0.9, 0.4], z: 1.2, size: 1.3, i: 3 },
-    { kind: 'donut', hex: '#ffffff', wide: [0.93, 0.82], tall: [0.88, 0.8], z: 0.5, size: 0.72, i: 4 },
-    { kind: 'donut', hex: '#ff5f9b', wide: [0.12, 0.9], tall: [0.13, 0.88], z: 0.8, size: 0.58, i: 5 },
-    { kind: 'donut', hex: '#b5712c', wide: [0.3, 0.08], tall: [0.3, 0.06], z: -3, size: 0.5, i: 6 },
-    { kind: 'cloud', wide: [0.62, 0.03], tall: [0.6, 0.04], z: -12, size: 1.15, i: 7 },
-    { kind: 'cloud', wide: [0.38, 0.06], tall: [0.4, 0.05], z: -10, size: 0.95, i: 8 }
+    { kind: 'donut', hex: '#ffe14d', wide: [0.08, 0.1], tall: [0.12, 0.1], z: 1.5, size: 0.55, i: 0 },
+    { kind: 'cloud', wide: [0.045, 0.42], tall: [0.05, 0.38], z: -6, size: 1.0, i: 1 },
+    { kind: 'cloud', wide: [0.905, 0.1], tall: [0.9, 0.1], z: -8, size: 1.05, i: 2 },
+    { kind: 'donut', hex: '#ff5f9b', wide: [0.905, 0.42], tall: [0.9, 0.38], z: 1.2, size: 1.25, i: 3 },
+    { kind: 'donut', hex: '#ffffff', wide: [0.905, 0.76], tall: [0.9, 0.74], z: 0.5, size: 0.72, i: 4 },
+    { kind: 'donut', hex: '#ffe14d', wide: [0.07, 0.72], tall: [0.08, 0.72], z: 0.8, size: 0.5, i: 5 },
+    { kind: 'cloud', wide: [0.905, 0.52], tall: [0.92, 0.53], z: -12, size: 0.8, i: 6 }
 ];
 
 export function createShopStage(app, assets, particles, canvas) {

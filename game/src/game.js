@@ -533,7 +533,7 @@ export function createGame(app, canvas) {
         const shop = mode === 'shop';
         const height = shop ? Math.max(11, 21 / aspect) : side ? 9.5 : Math.max(14, 9 / aspect);
         const width = height * aspect;
-        const fx = shop ? 0.155 : side ? 0.66 : 0.5;
+        const fx = shop ? 0.12 : side ? 0.66 : 0.5;
         const fy = shop ? 0.55 : side ? 0.5 : 0.6;
         return { height, width, x: p.x + width * (0.5 - fx), y: p.y - height * (0.5 - fy) };
     }
