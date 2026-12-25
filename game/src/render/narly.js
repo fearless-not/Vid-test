@@ -96,13 +96,46 @@ export const WEAR = {
         const s = section(0.5);
         for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; b.sphere('#f3ead8', 0.16, { pos: [0.44, s.cy + Math.cos(a) * s.ry, Math.sin(a) * s.rz], finish: 'matte' }, 10); }
     },
+    cowboyhat(b) {
+        b.torus('#a64b1f', 0.52, 0.09, { pos: [0.18, 0.74, 0], rot: [90, 0, 12], finish: 'matte' }, 1, 36);
+        b.lathe('#7d3315', [[0.02, 0], [0.3, 0.06], [0.34, 0.3], [0.02, 0.38]], { pos: [0.18, 0.72, 0], rot: [0, 0, 12], finish: 'matte' }, 24, 14);
+        b.torus('#e2a03a', 0.31, 0.045, { pos: [0.18, 1.0, 0], rot: [90, 0, 0], finish: 'metal' });
+        b.sphere('#e2a03a', 0.075, { pos: [0.18, 1.1, 0], finish: 'metal' }, 10);
+    },
+    headphones(b) {
+        b.sweep('#1d2130', [[0.05, 0.62, 0], [0.42, 1.0, 0], [0.75, 0.5, 0]], [0.06, 0.08], { finish: 'metal' }, 12, 14);
+        for (const s of [-1, 1]) {
+            b.torus('#1d2130', 0.34, 0.07, { pos: [0.6, 0.44, s * 0.4], rot: [90, 0, 0], finish: 'metal' }, 1, 24);
+            b.sphere('#34e0ff', 0.24, { pos: [0.6, 0.44, s * 0.46], scale: [1, 1, 0.4], finish: 'metal' }, 20);
+            b.sphere('#e2453f', 0.11, { pos: [0.6, 0.64, s * 0.48], finish: 'glow' }, 10);
+        }
+    },
+    partyhorn(b) {
+        b.lathe('#ff8a2a', [[0.06, 0], [0.3, 0.1], [0.58, 0.55], [0.3, 1.1], [0.02, 1.25]], { pos: [0.14, 0.55, 0], rot: [0, 0, -78] }, 20, 14);
+        for (let i = 0; i < 4; i++) b.torus(i % 2 ? '#e2453f' : '#ffe14d', 0.3 - i * 0.04, 0.05, { pos: [0.14 + i * 0.13, 0.55 + Math.cos(-78 * 3.14 / 180) * i * 0.13 - Math.sin(-78 * 3.14 / 180) * i * 0.13, 0], rot: [0, 0, -78] }, 1, 20);
+        b.sphere('#ffe14d', 0.1, { pos: [0.14 + 1.7 * Math.cos(-78 * 3.14 / 180), 0.55 + 1.7 * Math.sin(-78 * 3.14 / 180), 0], finish: 'glow' }, 10);
+    },
+    tuxedo(b) {
+        band(b, '#1d2130', -0.62, 0.38, 1.06, { finish: 'matte' });
+        band(b, '#1d2130', 0.32, 0.4, 1.05, { finish: 'matte' });
+        for (const s of [-1, 1]) b.sweep('#f4f0ff', [[0.16, 0.6, s * 0.5], [0.36, 0.4, s * 0.6], [0.14, 0.18, s * 0.68]], 0.04, { finish: 'matte' });
+        b.rbox('#f4f0ff', 0.12, 0.06, 0.3, { pos: [0.05, 0.55, 0.44], rot: [0, 0, 10], finish: 'matte' }, 0.03);
+        b.sphere('#ffd23e', 0.08, { pos: [0.1, 0.42, 0.6], finish: 'metal' }, 10);
+        b.torus('#e2453f', 0.13, 0.045, { pos: [0.05, 0.7, 0.55], rot: [0, 0, 0] }, 1, 18);
+    },
+    headscarf(b) {
+        b.lathe('#f23e8c', [[0.14, -0.02], [0.46, 0.1], [0.4, 0.32], [0.02, 0.4]], { pos: [0.16, 0.6, 0], rot: [0, 0, 10], finish: 'matte' }, 24, 14);
+        b.torus('#f23e8c', 0.47, 0.1, { pos: [0.16, 0.62, 0], rot: [90, 0, 0], finish: 'matte' });
+        b.sphere('#ffd23e', 0.1, { pos: [0.16, 0.78, 0.34], finish: 'metal' }, 10);
+        for (const s of [-1, 1]) b.sweep('#f23e8c', [[0.05, 0.92, s * 0.28], [-0.35, 0.6, s * 0.42], [-0.6, 0.7, s * 0.32]], [0.13, 0.06], { finish: 'matte' });
+    },
     witch(b) {
         b.blade('#2a1650', [[0.45, 0.62], [-0.3, 0.95], [-1.75, 1.05], [-1.35, 0.62], [-1.65, 0.3], [-0.9, 0.42], [-0.1, 0.4]], 0.1, { finish: 'matte' });
         b.lathe('#211040', [[0.72, 0], [0.62, 0.06], [0.34, 0.12], [0.24, 0.55], [0.1, 0.92], [0.01, 1.15]], { pos: [0.4, 0.82, 0], rot: [0, 0, 8] });
         b.torus('#ff8a1f', 0.31, 0.05, { pos: [0.37, 1.02, 0], rot: [90, 0, 8] });
     }
 };
-const HEADGEAR = new Set(['santahat', 'crown', 'witch', 'helmet']);
+const HEADGEAR = new Set(['santahat', 'crown', 'witch', 'helmet', 'cowboyhat', 'headphones', 'headscarf']);
 
 function buildBody(b) {
     b.loft(hide, BODY, {}, 80, 96);

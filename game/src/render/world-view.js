@@ -9,6 +9,26 @@ export const elementModel = (assets, id) => assets.model(`element:${id}`, ELEMEN
 
 const SIZE = { bubble: 1, pearl: 1, starfish: 1, seahorse: 1.1, chest: 1.1, taco: 0.85, coin: 0.9, golden: 1.4, pile: 1.25, portal: 1.5, coffin: 1.1, espresso: 1, dreidel: 1.1, loaded: 0.95, penguin: 1.2, cradle: 1.25 };
 
+/** Little per-element wobbles: how each thing sways on its own when nobody is near. */
+const VITALS = {
+    ghost:    (t, p) => Math.sin(t * 3.4 + p) * 8,
+    umbrella: (t, p) => Math.sin(t * 9.5 + p) * 4,
+    cactus:   (t, p) => Math.sin(t * 1.2 + p) * 2.5,
+    donut:    (t, p) => Math.sin(t * 6 + p) * 9,
+    icecream: (t, p) => Math.sin(t * 8 + p) * 5,
+    flamingo: (t, p) => Math.sin(t * 4.5 + p) * 10,
+    robot:    (t, p) => Math.sin(t * 1.8 + p) * 3,
+    whale:    (t, p) => Math.sin(t * 1.9 + p) * 5,
+    meteor:   (t, p) => Math.sin(t * 3.4 + p) * 2,
+    gnome:    (t, p) => Math.sin(t * 7 + p) * 8,
+    pirateflag:(t, p) => Math.sin(t * 2.4 + p) * 4,
+    skateboard:(t, p) => Math.sin(t * 5.2 + p) * 7,
+    witchbroom:(t, p) => Math.sin(t * 6.5 + p) * 6,
+    blimp:    (t, p) => Math.sin(t * 1.6 + p) * 3.5,
+    comet:    (t, p) => Math.sin(t * 2.6 + p) * 5,
+    kayak:    (t, p) => Math.sin(t * 4.2 + p) * 7
+};
+
 export function createWorldView(app, assets, particles) {
     const live = new Map();
     const pools = new Map();
@@ -114,9 +134,11 @@ export function createWorldView(app, assets, particles) {
                 const v = react(view(o.id, `p:${o.type}`, () => elementModel(assets, o.type)), o.x, o.y, run, dt), e = v.entity;
                 const since = o.usedAt === undefined ? 9 : t - o.usedAt;
                 const pop = since < 0.6 ? Math.sin(since * 18) * Math.exp(-since * 5) * 0.5 : 0;
-                e.setPosition(o.x + v.ox, o.y + Math.sin(t * 2 + o.phase) * 0.15 + v.oy, -0.3);
+                const floaty = o.type === 'ghost' || o.type === 'whale' || o.type === 'blimp';
+                const wobble = VITALS[o.type] ? VITALS[o.type](t, o.phase) : 0;
+                e.setPosition(o.x + v.ox, o.y + Math.sin(t * 2 + o.phase) * 0.15 + v.oy + Math.sin(t * 1.7 + o.phase) * (floaty ? 0.45 : 0.2), -0.3);
                 mirror(e, o.x, o.y, 1);
-                e.setEulerAngles(v.vy * 2.5, Math.sin(t * 1.3 + o.phase) * 26 + v.vx * 4, Math.sin(t * 1.8 + o.phase) * 6 - v.vx * 3 - (since < 1 ? since * 40 : 0));
+                e.setEulerAngles(v.vy * 2.5 + wobble, Math.sin(t * 1.3 + o.phase) * 26 + v.vx * 4 + wobble * 1.2, Math.sin(t * 1.8 + o.phase) * 6 - v.vx * 3 - (since < 1 ? since * 40 : 0));
                 const spent = o.usedAt === undefined ? 1 : Math.max(0.6, 1 - since);
                 const big = spent * 1.3;
                 // It sees him coming and hops about in excitement; once struck it reels and spins away.

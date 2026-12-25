@@ -6,7 +6,7 @@ import * as pc from '../../vendor/playcanvas.min.mjs';
 import { elementModel } from './world-view.js';
 import { cloudModel } from './scenery.js';
 
-function donut(icing, seed) {
+export function donut(icing, seed) {
     return (b) => {
         b.torus('#d99a4a', 0.82, 0.42, {}, 1, 48, 20);
         b.torus(icing, 0.82, 0.4, { pos: [0, 0, 0.12] }, 1, 48, 20);

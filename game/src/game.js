@@ -20,7 +20,7 @@ import { ELEMENTS } from './render/catalog.js';
 
 const FOV = 35;
 const RAINBOW = ['#ff4d6d', '#ffa23a', '#ffe93a', '#4ce07a', '#3ab8ff', '#9a6bff'];
-const SHOP_DEPTH = -20;                     // the shop is held under the sea
+const SHOP_DEPTH = 6;                        // the shop is floated on a bright sky
 const DYING = 2.6, FREEZE_AT = 1.35;        // seconds from hitting the water
 const WORDS = ['BOING!', 'WHEE!', 'BONK!', 'SPROING!', 'YAHOO!', 'POW!'];
 
@@ -216,7 +216,7 @@ export function createGame(app, canvas) {
             click();
             if (mode === 'over') newRun(); // a fresh stage for the preview
             view.offset = undefined;
-            environment.reset('under', view);
+            environment.reset('harbour', view);
             framed = false;
             go('shop');
             showShop(undefined, true);
@@ -481,7 +481,7 @@ export function createGame(app, canvas) {
         fall.y = run.player.y;
         fall.vy = 6;
         shake = 0.7;
-        audio.play('splash');
+        audio.play('fallDown');
         ui.hint('');
         environment.splash(e.x, 1);
         for (let i = 0; i < 46; i++) particles.emit({ x: e.x + (Math.random() - 0.5) * 2, y: 0.3, z: 1, vx: (Math.random() - 0.5) * 9, vy: 4 + Math.random() * 13, g: 24, size: 0.3 + Math.random() * 0.5, life: 1.1, color: i % 3 ? '#d9f6ff' : '#ffffff' });
@@ -491,13 +491,14 @@ export function createGame(app, canvas) {
     function finish() {
         const isRecord = Math.floor(run.distance) > previousBest;
         ui.gameOver({ affordable: SHOP.some((i) => itemState(store.data, i.id).status === 'available'), distance: run.distance, height: run.topHeight, earned: reward(run), best: store.data.best, isRecord, total: store.data.coins });
-        ui.frost(false);
         world.clear();
         particles.clear();
         ui.clearMessages();
         go('over');
         framed = false;             // cut straight to the end-screen framing
-        if (isRecord) audio.play('record');
+        audio.play('gameover');
+        // the frost creeps in for the tally, and stays for the whole screen
+        ui.frost(true);
     }
 
     function trail() {
@@ -605,7 +606,7 @@ export function createGame(app, canvas) {
         const p = run.player;
         const staged = mode === 'menu' || mode === 'shop';
         const over = mode === 'over';
-        view.under = mode === 'shop' || (!staged && !over && run.underwater);
+        view.under = !staged && !over && run.underwater;
         view.submerged = !staged && !over && !run.underwater && (mode === 'dying' ? fall.y : p.y) < 0;
         updateCamera(dt);
         const deep = !staged && !over && !run.underwater && (mode === 'ready' || run.launching || (frozen && !run.started));
@@ -638,10 +639,11 @@ export function createGame(app, canvas) {
             if (elapsed < FREEZE_AT && Math.random() < dt * 30) particles.emit({ x: p.x + (Math.random() - 0.5) * 3, y: Math.min(0, y) + Math.random(), z: 1, vy: 3 + Math.random() * 3, size: 0.25 + Math.random() * 0.3, life: 0.8, color: '#e6fcff', shape: 'ring' });
             if (!iced && elapsed >= FREEZE_AT) {
                 iced = true;
-                audio.play('freeze');
+                audio.play('iceCrack');
                 ui.frost(true);
-                shake = 0.5;
-                particles.burst(p.x, y, { colors: ['#ffffff', '#bff4ff', '#7fd0ee'], shape: 'square', n: 44, speed: 11, size: 0.45, life: 0.8, g: 3 });
+                shake = 0.6;
+                particles.burst(p.x, y, { colors: ['#ffffff', '#bff4ff', '#7fd0ee'], shape: 'square', n: 54, speed: 10, size: 0.45, life: 0.75, g: 3 });
+                for (let i = 0; i < 18; i++) particles.emit({ x: p.x + (Math.random() - 0.5) * 7, y: y + (Math.random() - 0.5) * 5, z: 0.6, vx: (Math.random() - 0.5) * 3, vy: -1.6 - Math.random() * 2, size: 0.28 + Math.random() * 0.3, life: 2.2, color: '#e6fcff', shape: 'ring', spin: 2 });
             }
         }
         if (iced && (mode === 'dying' || over)) {

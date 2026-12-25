@@ -98,7 +98,28 @@ export function createAudio(settings) {
         record: () => arpeggio([72, 72, 72, 76, 79, 76, 79, 84], 0.11, { type: 'square', dur: 0.2, vol: 0.18 }),
         purchase: () => arpeggio([76, 83, 88, 95], 0.07, { type: 'triangle', dur: 0.25 }),
         freeze: () => { hiss({ dur: 0.45, from: 5200, to: 9000, vol: 0.5 }); arpeggio([96, 91, 100, 103], 0.04, { type: 'triangle', dur: 0.3, vol: 0.22 }); tone(180, { dur: 0.2, type: 'square', vol: 0.2, to: 60 }); },
-        environment: () => arpeggio([60, 67, 74, 79], 0.14, { dur: 0.8, vol: 0.3, attack: 0.1 })
+        environment: () => arpeggio([60, 67, 74, 79], 0.14, { dur: 0.8, vol: 0.3, attack: 0.1 }),
+        /** A cold, low sting for the end of a flight: a falling wail and a scrape. */
+        gameover: () => {
+            tone(220, { dur: 1.9, type: 'sawtooth', vol: 0.3, to: 87 });
+            tone(165, { at: 0.08, dur: 1.7, type: 'triangle', vol: 0.3, to: 65 });
+            arpeggio([57, 53, 50, 46], 0.22, { type: 'sawtooth', dur: 0.9, vol: 0.16 });
+            hiss({ at: 0.1, dur: 1.3, vol: 0.5, from: 2600, to: 300 });
+            tone(60, { at: 0.55, dur: 1.1, type: 'square', vol: 0.24, to: 55 });
+        },
+        /** Ice cracking as Narly freezes: a sharp shatter, a low thud and a cold hiss. */
+        iceCrack: () => {
+            for (const at of [0, 0.1, 0.24]) hiss({ at, dur: 0.09, from: 2000 + at * 6000, vol: 0.5 });
+            tone(120, { at: 0.02, dur: 0.42, type: 'square', vol: 0.4, to: 42 });
+            tone(70, { at: 0.18, dur: 0.5, type: 'triangle', vol: 0.3, to: 48 });
+            hiss({ at: 0.3, dur: 0.7, vol: 0.35, from: 4600, to: 1200 });
+        },
+        /** A bleak splash-down thud: the flight ends. */
+        fallDown: () => {
+            hiss({ dur: 0.85, from: 2400, to: 130, vol: 0.85 });
+            tone(220, { dur: 0.85, type: 'sawtooth', vol: 0.2, to: 55 });
+            arpeggio([48, 43, 38], 0.18, { type: 'triangle', dur: 0.42, vol: 0.24 });
+        }
     };
 
     function schedule() {
