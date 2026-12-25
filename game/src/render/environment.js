@@ -10,11 +10,11 @@ import { createWater } from './water.js';
  * The skies are flat, saturated colour, as in the reference.
  */
 export const LOOKS = {
-    harbour: { sky: ['#0fbbe0', '#22cde6'], sea: ['#12879f', '#07374c', '#d9fbff'], sun: '#fff4dc', rim: '#e6f2ff', streak: '#cdf4fc', shadow: '#0a86ac' },
-    sunset:  { sky: ['#e14cf6', '#f070fb'], sea: ['#7a3fb8', '#27134f', '#ffd6fb'], sun: '#ffe2c0', rim: '#ff8ae6', streak: '#ffa9e8', shadow: '#a332c4' },
-    groove:  { sky: ['#5a30d8', '#8a4cf0'], sea: ['#4a2ea8', '#160d4a', '#e6c8ff'], sun: '#ffd0f4', rim: '#35e6ff', streak: '#b28bff', shadow: '#3a1c9c' },
-    space:   { sky: ['#090b30', '#251a62'], sea: ['#33248a', '#0b0730', '#cbbdff'], sun: '#dfe6ff', rim: '#8f7cff', streak: '#4c46a8', shadow: '#05061c' },
-    under:   { sky: ['#14607f', '#08213f'], sea: ['#1b6d88', '#04101f', '#a8e8ee'], sun: '#a8f4ea', rim: '#2f9fd8', streak: '#2f86a0', shadow: '#061a33' }
+    harbour: { sky: ['#1399d8', '#2fd8e8'], sea: ['#12879f', '#07374c', '#d9fbff'], sun: '#fff4dc', rim: '#e6f2ff', streak: '#cdf4fc', shadow: '#0a86ac' },
+    sunset:  { sky: ['#c83ee0', '#fb6ff8'], sea: ['#7a3fb8', '#27134f', '#ffd6fb'], sun: '#ffe2c0', rim: '#ff8ae6', streak: '#ffa9e8', shadow: '#a332c4' },
+    groove:  { sky: ['#4a2ed8', '#8a4cf0'], sea: ['#4a2ea8', '#160d4a', '#e6c8ff'], sun: '#ffd0f4', rim: '#35e6ff', streak: '#b28bff', shadow: '#3a1c9c' },
+    space:   { sky: ['#050733', '#231854'], sea: ['#33248a', '#0b0730', '#cbbdff'], sun: '#dfe6ff', rim: '#8f7cff', streak: '#4c46a8', shadow: '#05061c' },
+    under:   { sky: ['#0f5a7d', '#0a2440'], sea: ['#1b6d88', '#04101f', '#a8e8ee'], sun: '#a8f4ea', rim: '#2f9fd8', streak: '#2f86a0', shadow: '#061a33' }
 };
 // Bounce light is kept close to neutral, so yellows and golds do not turn green over a cyan sky.
 const reflections = (look) => ({ up: mixHex(look.sky[0], '#ffffff', 0.4), side: mixHex(look.sky[1], '#ffffff', 0.82), down: mixHex(look.sea[0], '#ffe6bd', 0.6) });
@@ -76,14 +76,15 @@ export function createEnvironment(app, assets, camera, particles) {
     {
         const g = sheet.getContext('2d');
         const wash = g.createLinearGradient(0, 0, 0, 576);
-        wash.addColorStop(0, '#62d0e8'); wash.addColorStop(0.45, '#38b9da'); wash.addColorStop(1, '#1b93bd');
+        wash.addColorStop(0, '#22335c'); wash.addColorStop(0.5, '#31567e'); wash.addColorStop(1, '#16344f');
         g.fillStyle = wash; g.fillRect(0, 0, 1024, 576);
-        for (let i = 0; i < 16; i++) {
-            const y = 40 + i * 37 + Math.sin(i * 2.3) * 16, x = (i * 397) % 1024 - 200, len = 260 + ((i * 131) % 420);
-            g.strokeStyle = i % 3 ? 'rgba(255,255,255,0.16)' : 'rgba(8,110,150,0.2)';
-            g.lineWidth = 7 + ((i * 5) % 16); g.lineCap = 'round';
+        // a cold sheet of ice: frost bands drifting across the dark water
+        for (let i = 0; i < 18; i++) {
+            const y = 30 + i * 32 + Math.sin(i * 2.3) * 19, x = (i * 397) % 1024 - 200, len = 240 + ((i * 131) % 460);
+            g.strokeStyle = i % 3 ? 'rgba(210,235,255,0.10)' : 'rgba(6,28,52,0.3)';
+            g.lineWidth = 6 + ((i * 5) % 15); g.lineCap = 'round';
             g.beginPath();
-            for (let k = 0; k <= 20; k++) g.lineTo(x + (len * k) / 20, y + Math.sin(k * 0.55 + i) * 9);
+            for (let k = 0; k <= 20; k++) g.lineTo(x + (len * k) / 20, y + Math.sin(k * 0.55 + i) * 10);
             g.stroke();
         }
     }

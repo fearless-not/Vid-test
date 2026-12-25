@@ -168,7 +168,7 @@ export function createUI(actions) {
             $('#over-coins').textContent = `+${fmt(earned)}`;
             $('#over-total').textContent = fmt(total);
             $('#over-record').hidden = !isRecord;
-            $('#over-title').textContent = isRecord ? 'Amazing flight!' : 'Splashdown!';
+            $('#over-title').textContent = isRecord ? 'New best! Down you went anyway.' : 'The sea caught you.';
         },
 
         settings(save) {

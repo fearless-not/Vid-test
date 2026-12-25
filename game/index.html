@@ -14,6 +14,7 @@
 </head>
 <body>
     <canvas id="game-canvas" aria-label="Narly Aloft game"></canvas>
+    <div class="scene-grade" aria-hidden="true"></div>
     <div id="loading">Fluffing the clouds…</div>
 
     <div id="blind" hidden></div>
@@ -120,15 +121,13 @@
     </section>
 
     <section data-screen="shop" hidden>
-        <div class="shop-head">
+        <div id="shop-preview-label"><span id="shop-preview-name"></span><small id="shop-preview-desc"></small><div id="shop-preview-stats"></div></div>
+        <div class="shop-panel">
             <div class="shop-nav">
                 <button class="square" data-action="closeShop" aria-label="Home"><i data-icon="home"></i></button>
                 <button class="square" data-action="shopPlay" data-primary aria-label="Play"><svg viewBox="0 0 64 64"><path d="M47 21A19 19 0 1 0 51 33" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M36 23h20V4Z" fill="currentColor"/></svg></button>
             </div>
-        </div>
-        <div class="pill shop-purse"><i data-icon="coin"></i><span id="shop-coins">0</span></div>
-        <div id="shop-preview-label"><span id="shop-preview-name"></span><small id="shop-preview-desc"></small><div id="shop-preview-stats"></div></div>
-        <div class="shop-panel">
+            <div class="pill shop-purse"><i data-icon="coin"></i><span id="shop-coins">0</span></div>
             <div id="shop-list"></div>
         </div>
     </section>

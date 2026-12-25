@@ -92,7 +92,20 @@ export const PROPS = {
     alien:     prop('space', 'Alien', 19, 5),
     planet:    prop('space', 'Planet', 17, 4, { r: 1.5 }),
     eel:       prop('under', 'Eel', 16, 8),
-    clam:      prop('under', 'Clam', 15, 3)
+    clam:      prop('under', 'Clam', 15, 3),
+    // Fresh batch: new bouncing things.
+    donut:    prop('harbour', 'Donut', 26, 4, { price: 380, desc: 'A sweet, chewy lift.' }),
+    gnome:    prop('harbour', 'Gnome', 21, 6, { price: 280, desc: 'A merry little bounce.' }),
+    icecream: prop('harbour', 'Ice Cream', 24, 3, { price: 350, desc: 'A cool, soaring lift.' }),
+    cactus:   prop('sunset', 'Cactus', 22, 3, { price: 340, desc: 'Prickly but springy.' }),
+    umbrella: prop('sunset', 'Umbrella', 25, 6, { price: 380, desc: 'Spreads you out wide.' }),
+    flamingo: prop('sunset', 'Flamingo', 24, 5, { price: 460, desc: 'A pink flamingo that pops.' }),
+    ghost:    prop('groove', 'Ghost', 28, 5, { price: 420, desc: 'Chills you in a high arc.' }),
+    pirateflag: prop('groove', 'Pirate Flag', 30, 8, { price: 540, desc: 'Stoops and slices you upward.' }),
+    robot:    prop('space', 'Robot', 26, 6, { price: 480, desc: 'A mechanical thunk.' }),
+    whale:    prop('under', 'Whale', 19, 7, { price: 560, desc: 'A gentle lift out of the deep.' }),
+    meteor:   prop('space', 'Meteor', 18, 9, { price: 600, desc: 'Smash off a burning rock.' }),
+    crab:     prop('under', 'Crab', 21, 6, { price: 480, desc: 'Hops you along the sea floor.' })
 };
 
 const ride = (name, price, seconds, speed, climb, where, desc) => ({ name, price, seconds, speed, climb, where, desc });
@@ -105,7 +118,15 @@ export const RIDES = {
     submarine:  ride('Submarine', 700, 6, 2.2, 0, ['under'], 'Torpedoes through the deep.'),
     sleigh:     ride('Sleigh', 900, 5, 1.9, 9, ['sunset', 'groove'], 'A long, sweeping climb.'),
     present:    ride('Parachute Present', 0, 6, 1.5, -1, ['harbour', 'sunset', 'groove'], 'Drifts under a chute. Tap to steer upward.'),
-    rocket:     ride('Rocket', 1500, 3.5, 2.2, 17, ['harbour', 'sunset', 'groove', 'space'], 'Straight up through the worlds.')
+    rocket:     ride('Rocket', 1500, 3.5, 2.2, 17, ['harbour', 'sunset', 'groove', 'space'], 'Straight up through the worlds.'),
+    kayak:      ride('Kayak', 450, 5, 2.2, 4, ['harbour'], 'Paddles through the bay.'),
+    skateboard: ride('Skateboard', 480, 4.5, 2.3, 0, ['harbour', 'sunset'], 'Rolls and snaps along.'),
+    witchbroom: ride('Witch Broom', 700, 5, 2.1, 8, ['groove'], 'Swishes you across the night.'),
+    blimp:      ride('Blimp', 600, 6, 2.0, 3, ['sunset'], 'A slow, majestic hover.'),
+    comet:      ride('Comet', 650, 4.5, 2.4, 12, ['space'], 'Rides the tail of a falling star.'),
+    teacup:     ride('Teacup', 520, 5, 1.9, 2, ['harbour', 'sunset'], 'Floats on a saucer of tea.'),
+    parasail:   ride('Parasail', 800, 5.5, 2.0, 7, ['sunset', 'groove'], 'Rides the wind on a canopy.'),
+    kite:       ride('Kite', 500, 4.5, 2.1, 9, ['harbour', 'sunset'], 'Rides the wind above the waves.')
 };
 
 /** Things to avoid. `back` pushes you backwards. */
@@ -179,7 +200,12 @@ export const WEARABLES = [
     { id: 'helmet',    slot: 'head', price: 650,  name: 'Star Helmet',     desc: 'Even less gravity in Outer Space.' },
     { id: 'vulture',   slot: 'suit', price: 700,  name: 'Vulture Outfit',  desc: 'Crows and bees leave you alone.' },
     { id: 'witch',     slot: 'suit', price: 900,  name: 'Witch Outfit',    desc: 'Every vehicle ride lasts 2 seconds longer.' },
-    { id: 'crown',     slot: 'head', price: 2000, name: 'Coral Crown',     desc: 'Earn 25% more sand dollars.' }
+    { id: 'crown',     slot: 'head', price: 2000, name: 'Coral Crown',     desc: 'Earn 25% more sand dollars.' },
+    { id: 'cowboyhat', slot: 'head', price: 300,  name: 'Cowboy Hat',      desc: 'A confident cowboy air.' },
+    { id: 'headphones',slot: 'head', price: 430,  name: 'Headphones',      desc: 'Noise-cancelling earmuffs.' },
+    { id: 'headscarf', slot: 'head', price: 400,  name: 'Head Scarf',      desc: 'Silky and plume-kissed.' },
+    { id: 'tuxedo',    slot: 'suit', price: 620,  name: 'Tuxedo',          desc: 'A dapper evening tux.' },
+    { id: 'partyhorn', slot: 'neck', price: 350,  name: 'Party Horn',      desc: 'Happy, jangly, and loud.' }
 ];
 
 /** Named combos: bounce off the two objects back to back. */

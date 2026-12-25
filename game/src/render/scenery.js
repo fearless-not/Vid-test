@@ -9,27 +9,34 @@ const CLOUDS = {
     space:   ['#e9ecff', '#bcc1f2', '#6f69b8']
 };
 
-/** A rounded slab with a couple of billows on top, like a soft cream loaf. */
+/** A flat-bottomed cloud: round billows on top, a soft belly below, shaded grey-blue underneath. */
 export function cloudModel(assets, world, variant, width) {
     return assets.model(`cloud:${world}:${variant}:${width}`, (b) => {
         const [top, body, under] = CLOUDS[world];
         const paint = (cy) => (p) => {
-            const h = Math.max(0, Math.min(1, (cy + p[1] + 0.55) / 1.45));
-            return h < 0.42 ? mixHex(under, body, h / 0.42) : mixHex(body, top, (h - 0.42) / 0.58);
+            const h = Math.max(0, Math.min(1, (cy + p[1] + 0.62) / 1.35));
+            return h < 0.4 ? mixHex(under, body, h / 0.4) : mixHex(body, top, (h - 0.4) / 0.6);
         };
         const soft = { finish: 'cloud' };
-        b.rbox(paint(-0.14), width * 0.94, 1.0, 1.5, { pos: [0, -0.14, 0], ...soft }, 0.5);
+        // Flat, soft-bottomed base slab
+        b.rbox(paint(-0.2), width * 1.06, 0.66, 1.45, { pos: [0, -0.26, 0], ...soft }, 0.45);
+        // Puffs on the crown
         const layout = [
-            [[-0.14, 0.34, 0.82], [0.21, 0.12, 0.6]],
-            [[-0.24, 0.14, 0.58], [0.04, 0.4, 0.88], [0.3, 0.06, 0.48]],
-            [[0.15, 0.36, 0.84], [-0.21, 0.14, 0.62]]
+            [[-0.3, 0.14, 0.6], [0.02, 0.34, 0.78], [0.3, 0.16, 0.54]],
+            [[-0.28, 0.28, 0.56], [0.05, 0.12, 0.74], [0.31, 0.3, 0.5]],
+            [[0.2, 0.32, 0.64], [-0.16, 0.18, 0.7], [0.36, 0.04, 0.44]]
         ][variant % 3];
         for (const [fx, y, r] of layout) {
-            const rx = Math.min(width * 0.32, r * (0.8 + width * 0.11));
-            b.sphere(paint(y), 1, { pos: [fx * width, y, 0.05], scale: [rx, r * 0.95, 0.7], ...soft }, 22);
+            const rx = Math.min(width * 0.3, r * (0.8 + width * 0.1));
+            b.sphere(paint(y), 1, { pos: [fx * width, y, 0.05], scale: [rx, r * 0.64, Math.max(0.42, r * 0.58)], ...soft }, 22);
         }
-        b.sphere(paint(-0.2), 1, { pos: [-width * 0.36, -0.2, 0.35], scale: [width * 0.17, 0.34, 0.6], ...soft }, 16);
-        b.sphere(paint(-0.22), 1, { pos: [width * 0.34, -0.22, 0.35], scale: [width * 0.18, 0.32, 0.6], ...soft }, 16);
+        // Two rounded cheeks at the base, a little in front, like a cloud's lower fringe
+        for (const s of [-1, 1]) {
+            const rx = Math.min(width * 0.18, 0.4);
+            b.sphere(paint(-0.2), 1, { pos: [s * width * 0.40, -0.16, 0.28], scale: [rx, 0.36, 0.58], ...soft }, 16);
+        }
+        // The underside
+        b.sphere(paint(-0.36), 1, { pos: [0, -0.38, 0.14], scale: [width * 0.4, 0.26, 0.6], ...soft }, 16);
     }, null, { cast: true, receive: true });
 }
 

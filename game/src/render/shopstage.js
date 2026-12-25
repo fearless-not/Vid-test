@@ -1,8 +1,23 @@
 /**
- * The shop's underwater showcase beside the ice cubes: each thing shows what it
- * does. Bouncers are bounced on, rides are ridden, outfits are modelled.
+ * The shop stage: Narly floats on the left in a bright sky while ice-cube items
+ * float in a panel on the right. Donuts and clouds drift around the frame.
+ * Bouncers are bounced on, rides are ridden, outfits are modelled.
  * Drag across Narly to turn him.
  */
+import { donut } from './intro.js';
+import { cloudModel } from './scenery.js';
+
+/** Where each decoration hangs: screen fractions, depth and size. Mostly around the panel's edges. */
+const DECOR = [
+    { kind: 'donut', hex: '#ffe14d', wide: [0.08, 0.1], tall: [0.12, 0.1], z: 1.5, size: 0.55, i: 0 },
+    { kind: 'cloud', wide: [0.045, 0.42], tall: [0.05, 0.38], z: -6, size: 1.0, i: 1 },
+    { kind: 'cloud', wide: [0.905, 0.1], tall: [0.9, 0.1], z: -8, size: 1.05, i: 2 },
+    { kind: 'donut', hex: '#ff5f9b', wide: [0.905, 0.42], tall: [0.9, 0.38], z: 1.2, size: 1.25, i: 3 },
+    { kind: 'donut', hex: '#ffffff', wide: [0.905, 0.76], tall: [0.9, 0.74], z: 0.5, size: 0.72, i: 4 },
+    { kind: 'donut', hex: '#ffe14d', wide: [0.07, 0.72], tall: [0.08, 0.72], z: 0.8, size: 0.5, i: 5 },
+    { kind: 'cloud', wide: [0.905, 0.52], tall: [0.92, 0.53], z: -12, size: 0.8, i: 6 }
+];
+
 export function createShopStage(app, assets, particles, canvas) {
     let spin = 0, drag = null, on = false, shown = false;
 
@@ -11,25 +26,46 @@ export function createShopStage(app, assets, particles, canvas) {
     window.addEventListener('pointerup', () => { drag = null; });
     window.addEventListener('pointercancel', () => { drag = null; });
 
+    const decor = DECOR.map((spec) => {
+        const e = spec.kind === 'donut' ? assets.model(`shop:donut:${spec.hex}`, donut(spec.hex, spec.i), null, {}) : cloudModel(assets, 'harbour', spec.i % 3, spec.kind === 'cloud' ? 4.6 : 3.6);
+        e.enabled = false;
+        return { ...spec, e };
+    });
+
     return {
         turn(deg) { spin = deg; },
-        update(dt, time, { on: active, x, y, item, preview, creature }) {
+        update(dt, time, { on: active, view, x, y, item, preview, creature }) {
             on = active;
             if (!active) {
                 if (shown && creature) creature.root.setEulerAngles(0, 0, 0);
                 shown = false;
+                for (const d of decor) d.e.enabled = false;
                 return;
             }
             shown = true;
-            const turn = Math.sin(time * 0.7) * 24 + spin;
+            const turn = Math.sin(time * 0.7) * 22 + spin;
             const hero = creature.root;
-            // bubbles drifting up past him
-            if (Math.random() < dt * 7) particles.emit({ x: x + (Math.random() - 0.5) * 4, y: y - 3 + Math.random() * 2, z: 0.5, vy: 1.5 + Math.random() * 2, size: 0.15 + Math.random() * 0.3, life: 3, color: '#d8fbff', alpha: 0.8, shape: 'ring' });
-            particles.quad(x, y, -1.5, 8, '#5fe0e8', 0.22, 'glow');
+            const tall = view.width < view.height * 1.45;
+            const unit = Math.min(view.height / 10.5, view.width / 16);
+            const at = (fx, fy, z) => {
+                const k = (view.dist + z) / view.dist;
+                return [view.x + (fx - 0.5) * view.width * k, view.y + (0.5 - fy) * view.height * k];
+            };
+            for (const d of decor) {
+                const [fx, fy] = tall ? d.tall : d.wide;
+                const [px, py] = at(fx, fy, d.z);
+                const s = d.size * unit * ((d.kind === 'cloud' ? 1.05 : 1) * ((view.dist + d.z) / view.dist));
+                d.e.enabled = true;
+                d.e.setPosition(px + Math.sin(time * 0.8 + d.i * 1.7) * 0.22, py + Math.sin(time * 1.25 + d.i * 2.1) * 0.3 * unit, d.z);
+                d.e.setLocalScale(s, s, s);
+                if (d.kind === 'donut') d.e.setEulerAngles(Math.sin(time * 0.9 + d.i) * 10, Math.sin(time * 0.7 + d.i * 3) * 30, Math.sin(time * 1.2 + d.i) * 13);
+                else d.e.setEulerAngles(0, 0, 0);
+            }
+            if (Math.random() < dt * 6) particles.emit({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 4.5, z: 0.5, size: 0.3, life: 1, color: '#ffffff', shape: 'star', grow: -0.3 });
 
             if (!item || item.kind === 'wear') {            // Narly models it
                 hero.setPosition(x, y + Math.sin(time * 2) * 0.18, 0);
-                hero.setLocalScale(1.4, 1.4, 1.4);
+                hero.setLocalScale(1.5, 1.5, 1.5);
                 hero.setEulerAngles(0, turn, Math.sin(time * 1.3) * 5);
                 if (preview) preview.enabled = false;
                 return;
