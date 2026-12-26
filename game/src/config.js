@@ -11,7 +11,6 @@ export const PHYSICS = {
     baseSpeed: 7.5,           // a slower, more upward flight
     speedPerMetre: 1 / 150,   // climbs slower, so distances arrive later
     maxSpeedGain: 13,
-    speedStep: 250,             // metres between "speed up" announcements
     tapForward: 2,
     bonusDecay: 0.8,
     radius: 0.85,
@@ -200,7 +199,6 @@ export function recipeFor(steps) {
 
 /** Wearables. One per slot can be worn at a time. */
 export const WEARABLES = [
-    { id: 'snorkel',   slot: 'face', price: 100,  name: 'Snorkel',         desc: 'Hit the sea and dive under, once per flight.' },
     { id: 'lights',    slot: 'neck', price: 150,  name: 'Christmas Lights', desc: 'Earn 10% more sand dollars.' },
     { id: 'santahat',  slot: 'head', price: 200,  name: 'Santa Hat',       desc: 'Taco towers burst into even more tacos.' },
     { id: 'parachute', slot: 'ride', price: 250,  name: 'Parachute',       desc: 'Fall slowly and glide further.' },
@@ -214,6 +212,11 @@ export const WEARABLES = [
     { id: 'headscarf', slot: 'head', price: 400,  name: 'Head Scarf',      desc: 'Silky and plume-kissed.' },
     { id: 'tuxedo',    slot: 'suit', price: 620,  name: 'Tuxedo',          desc: 'A dapper evening tux.' },
     { id: 'partyhorn', slot: 'neck', price: 350,  name: 'Party Horn',      desc: 'Happy, jangly, and loud.' }
+];
+
+/** Catchable items: bought in the shop, spawned in-flight and caught to activate. */
+export const CATCHABLES = [
+    { id: 'snorkel', price: 100, name: 'Snorkel', desc: 'Catch it in the sky to dive under the sea.' }
 ];
 
 /** Named combos: bounce off the two objects back to back. */
@@ -252,11 +255,12 @@ export function specialCombo(chain) {
     return FAMILIES.find((f) => chain.every((id) => f.items.includes(id)))?.name;
 }
 
-/** Everything for sale, in one list, cheapest first. `kind` is 'bounce', 'ride' or 'wear'. */
+/** Everything for sale, in one list, cheapest first. `kind` is 'bounce', 'ride', 'wear' or 'catch'. */
 export const SHOP = [
     ...Object.entries(PROPS).filter(([, p]) => p.price).map(([id, p]) => ({ id, kind: 'bounce', price: p.price, name: p.name, desc: p.desc })),
     ...Object.entries(RIDES).filter(([, r]) => r.price).map(([id, r]) => ({ id, kind: 'ride', price: r.price, name: r.name, desc: r.desc })),
-    ...WEARABLES.map((w) => ({ ...w, kind: 'wear' }))
+    ...WEARABLES.map((w) => ({ ...w, kind: 'wear' })),
+    ...CATCHABLES.map((c) => ({ ...c, kind: 'catch' }))
 ].sort((a, b) => a.price - b.price);
 
 export const RUSH_DURATION = 5;

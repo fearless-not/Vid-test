@@ -39,7 +39,7 @@ const fish = (body, belly) => (b) => {
     b.sphere('#ffffff', 0.09, { pos: [0.3, 0.06, 0.13] }, 8);
     b.sphere('#10102a', 0.05, { pos: [0.33, 0.06, 0.2] }, 8);
 };
-const SCHOOLS = [['#ffa21f', '#fff0c0'], ['#2fd6e8', '#eafcff'], ['#ff5f9a', '#ffd9e8'], ['#ffe23a', '#fffbe0']];
+const SCHOOLS = [['#ffa21f', '#fff0c0'], ['#2fd6e8', '#eafcff']];
 
 const coral = (hex, seed) => (b) => {
     const branch = (x, y, a, len, r, depth) => {
@@ -90,7 +90,7 @@ export function createAmbience(app, assets, particles, splash) {
 
     // the reef
     const floor = range(4).map((i) => ({ e: assets.model('sea:sand', sand, null, { receive: true }), i }));
-    const decor = range(16).map((i) => {
+    const decor = range(8).map((i) => {
         const kind = i % 4;
         const hex = ['#ff5f7a', '#ff9a2a', '#c86cff', '#ffd23e'][(i >> 2) % 4];
         const e = kind === 0 ? assets.model(`sea:coral:${hex}`, coral(hex, i), null, {})
@@ -99,7 +99,7 @@ export function createAmbience(app, assets, particles, splash) {
                     : assets.model(`sea:coral:b:${hex}`, coral(mixHex(hex, '#ffffff', 0.3), i + 7), null, {});
         return { e, u: hash(i), z: -3 - (i % 3) * 2.2, size: 0.6 + hash(i * 5) * 0.8 };
     });
-    const kelp = range(12).map((i) => {
+    const kelp = range(6).map((i) => {
         const root = new pc.Entity('kelp');
         app.root.addChild(root);
         let parent = root;
@@ -115,9 +115,9 @@ export function createAmbience(app, assets, particles, splash) {
     });
     const schools = SCHOOLS.map(([body, belly], s) => ({
         u: hash(s * 5), v: 0.2 + (s % 3) * 0.24, z: -4 - s * 1.8, speed: 1.6 + s * 0.5,
-        fish: range(11).map((i) => ({ e: assets.model(`sea:fish:${body}`, fish(body, belly), null, {}), dx: (hash(i) - 0.5) * 6, dy: (hash(i * 7) - 0.5) * 3, flee: 0, away: 0 }))
+        fish: range(6).map((i) => ({ e: assets.model(`sea:fish:${body}`, fish(body, belly), null, {}), dx: (hash(i) - 0.5) * 6, dy: (hash(i * 7) - 0.5) * 3, flee: 0, away: 0 }))
     }));
-    const deepRays = range(7).map((i) => ({ e: assets.model('sky:ray:cold', ray('#aef6ff'), assets.materials.ray), u: hash(i), w: 0.6 + (i % 3) * 0.6 }));
+    const deepRays = range(4).map((i) => ({ e: assets.model('sky:ray:cold', ray('#aef6ff'), assets.materials.ray), u: hash(i), w: 0.7 + (i % 3) * 0.7 }));
 
     const candy = range(7).map((i) => {
         const [c1, c2] = [['#ff6fb5', '#ffe3f2'], ['#7ee8ff', '#c46bff'], ['#ffd23e', '#ff7a5c']][i % 3];
@@ -261,7 +261,7 @@ export function createAmbience(app, assets, particles, splash) {
                 r.e.setEulerAngles(0, 0, -16 + Math.sin(time * 0.3 + i) * 4);
             }
             if (under) {
-                for (let i = 0; i < 60; i++) {      // marine snow
+                for (let i = 0; i < 26; i++) {      // marine snow
                     const z = -6 + (i % 5) * 2;
                     particles.quad(view.x + wrap(hash(i) * hw(z) * 2 - view.x + Math.sin(time * 0.5 + i), hw(z) * 2), view.y + wrap(hash(i * 11) * hh(z) * 2 - view.y - time * (0.3 + (i % 3) * 0.15), hh(z) * 2), z, 0.07 + (i % 4) * 0.03, '#d8f8ff', 0.45, 'circle');
                 }

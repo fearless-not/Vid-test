@@ -24,8 +24,10 @@ export function createBot() {
         }
         // Tap when a taco is within reach above, or when about to splash.
         const tasty = run.items.some((i) => !i.taken && i.kind === 'taco' && i.x > p.x && i.x < p.x + 7 && (i.y - p.y) * dir > -1 && (i.y - p.y) * dir < 7);
+        // A catchable is worth aiming at: it buys a dive.
+        const catchableNear = run.items.some((i) => !i.taken && i.kind === 'snorkel' && i.x > p.x && i.x < p.x + 6 && Math.abs(i.y - p.y) < 4);
         const low = run.underwater ? false : p.y < clamp(-p.vy * 0.25, 2.5, 5);
-        if (tasty || low || (!run.underwater && run.area === 'harbour' && p.y < 6)) {
+        if (tasty || catchableNear || low || (!run.underwater && run.area === 'harbour' && p.y < 6)) {
             run.tap();
             cooldown = 0.35;
         }

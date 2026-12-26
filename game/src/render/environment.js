@@ -14,7 +14,7 @@ export const LOOKS = {
     sunset:  { sky: ['#c83ee0', '#fb6ff8'], sea: ['#7a3fb8', '#27134f', '#ffd6fb'], sun: '#ffe2c0', rim: '#ff8ae6', streak: '#ffa9e8', shadow: '#a332c4' },
     groove:  { sky: ['#4a2ed8', '#8a4cf0'], sea: ['#4a2ea8', '#160d4a', '#e6c8ff'], sun: '#ffd0f4', rim: '#35e6ff', streak: '#b28bff', shadow: '#3a1c9c' },
     space:   { sky: ['#050733', '#231854'], sea: ['#33248a', '#0b0730', '#cbbdff'], sun: '#dfe6ff', rim: '#8f7cff', streak: '#4c46a8', shadow: '#05061c' },
-    under:   { sky: ['#0f5a7d', '#0a2440'], sea: ['#1b6d88', '#04101f', '#a8e8ee'], sun: '#a8f4ea', rim: '#2f9fd8', streak: '#2f86a0', shadow: '#061a33' }
+    under:   { sky: ['#0c4b6e', '#05101f'], sea: ['#155e7d', '#020a18', '#a8e8ee'], sun: '#a8f4ea', rim: '#2f9fd8', streak: '#2f86a0', shadow: '#050f22' }
 };
 // Bounce light is kept close to neutral, so yellows and golds do not turn green over a cyan sky.
 const reflections = (look) => ({ up: mixHex(look.sky[0], '#ffffff', 0.4), side: mixHex(look.sky[1], '#ffffff', 0.82), down: mixHex(look.sea[0], '#ffe6bd', 0.6) });
@@ -65,7 +65,7 @@ export function createEnvironment(app, assets, camera, particles) {
     const birdMat = tone(0.4);
     const birds = Array.from({ length: 4 }, (_, i) => ({ entity: assets.model('sky:bird', farBird, birdMat), u: (i * 0.618) % 1, v: (i * 0.29 + 0.25) % 1, z: -18 - i * 4, speed: 1 + (i % 3) * 0.6 }));
     const nearMat = tone(1), farMat = tone(1);
-    const reef = Array.from({ length: 14 }, (_, i) => {
+    const reef = Array.from({ length: 8 }, (_, i) => {
         const far = i % 2 === 1;
         return { entity: assets.model(`sky:reef${i % SILHOUETTES.length}`, SILHOUETTES[i % SILHOUETTES.length], far ? farMat : nearMat), u: (i * 0.618 + 0.05) % 1, z: far ? -17 : -8, size: (far ? 1.25 : 0.85) * (0.8 + ((i * 7) % 5) / 10) };
     });
