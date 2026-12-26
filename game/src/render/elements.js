@@ -239,11 +239,22 @@ export const ELEMENTS = {
         eyes(b, 0, -0.02, 0.56, 0.75);
     },
     rainbow(b) {
-        ['#ff3f5e', '#ff9a2e', '#ffe23a', '#3fdc72', '#32b4ff', '#8a63ff'].forEach((c, i) => {
-            const k = i * 0.16;
-            b.sweep(c, [[-1.6, 0.85 - k, 0], [-0.55, 0.65 - k, 0], [0.15, -0.35 - k, 0.1], [0.9, -0.6 - k, 0], [1.6, -0.3 - k, 0]], 0.09, {}, 10, 40);
+        // A fluent, smooth ribbon arc sweeping up — six candy stripes on one gentle path,
+        // with white sparkles along it (the ribbon Narly rides when she jumps).
+        const path = [[-1.7, -1.3], [-0.85, -0.72], [-0.1, 0.12], [0.75, 0.78], [1.7, 1.3]];
+        const stripes = ['#8a63ff', '#4a6bff', '#3ad8ff', '#4ce07a', '#ffe23a', '#ff5a3a'];
+        stripes.forEach((c, i) => {
+            const k = (i - 2.5) * 0.22;
+            b.sweep(c, path.map(([x, y]) => [x, y + k, 0]), 0.135, { finish: 'gloss' }, 10, 40);
         });
-        for (const [x, y] of [[-1.6, 0.45], [1.6, -0.75]]) for (const [dx, dy, r] of [[-0.25, 0, 0.28], [0.05, 0.12, 0.34], [0.32, -0.03, 0.26]]) b.sphere('#ffffff', r, { pos: [x + dx, y + dy, 0.1], ...MATTE });
+        // Sparkles sprinkled along the arc.
+        const sparkle = (x, y, s) => {
+            b.sphere('#ffffff', s, { pos: [x, y, 0.18], finish: 'glow' }, 8);
+            for (const [dx, dy] of [[s * 2.2, 0], [-s * 2.2, 0], [0, s * 2.2], [0, -s * 2.2]]) b.sphere('#ffeec4', s * 0.38, { pos: [x + dx, y + dy, 0.18], finish: 'glow' }, 8);
+        };
+        sparkle(-0.62, -0.34, 0.12);
+        sparkle(0.28, 0.5, 0.13);
+        sparkle(1.22, 1.02, 0.11);
     },
     pizza(b) {
         b.blade('#ffc84a', [[-0.95, 0.72], [-0.5, 0.82], [0, 0.86], [0.5, 0.82], [0.95, 0.72], [0.5, -0.15], [0.02, -1.15], [-0.5, -0.15]], 0.24, {});

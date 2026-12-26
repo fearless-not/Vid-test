@@ -7,8 +7,8 @@ import { CLOUD_TYPES, HAZARDS, LAYERS, PROPS, RIDES, areaAt, COMBOS, TRIOS, FAMI
 import { createRng } from '../core/rng.js';
 import { clamp, cruiseSpeed } from './physics.js';
 
-export const CELL = { w: 20, h: 7 };
-const CLOUD_CHANCE = { harbour: 0.6, sunset: 0.56, groove: 0.52, space: 0.44 };
+export const CELL = { w: 24, h: 9 };
+const CLOUD_CHANCE = { harbour: 0.4, sunset: 0.36, groove: 0.32, space: 0.28 };
 
 export function createGenerator(state, seed) {
     const done = new Map();          // "i,j" -> column index, so old entries can be forgotten
@@ -81,7 +81,7 @@ export function createGenerator(state, seed) {
         const under = j < 0;
         const area = under ? 'under' : areaAt(y0 + CELL.h / 2);
         const d = clamp((x0 - 200) / 2000, 0, 1);
-        const at = () => [x0 + rng.range(2, CELL.w - 2), under ? y0 + rng.range(1, CELL.h - 1) : Math.max(5, y0 + rng.range(1.5, CELL.h - 0.5))];
+        const at = () => [x0 + rng.range(3, CELL.w - 3), under ? y0 + rng.range(1.5, CELL.h - 1) : Math.max(7, y0 + rng.range(2, CELL.h - 1))];
         const opening = i < 3 && j < 3;
         // Faster flight sweeps through more cells every second, so help is spread thinner to match.
         const lean = PHYSICS.baseSpeed / cruiseSpeed(x0);
@@ -92,38 +92,40 @@ export function createGenerator(state, seed) {
         if (i < 1) return;
         if (under && y0 < LAYERS.seaFloor) return;
 
-        if (!opening && rng.chance((area === 'space' ? 0.26 : 0.21) - d * 0.11) * lean) { const [x, y] = at(); trail(Math.min(x, x0 + CELL.w - 6), y, rng.int(1, 3)); }
+        if (!opening && rng.chance((area === 'space' ? 0.17 : 0.13) - d * 0.06) * lean) { const [x, y] = at(); trail(Math.min(x, x0 + CELL.w - 6), y, rng.int(1, 3)); }
         const owned = propsIn(area, true);
-        if (!opening && rng.chance(Math.min(0.18, 0.08 + owned.length * 0.015) * (0.3 + 0.7 * lean))) {
+        if (!opening && rng.chance(Math.min(0.12, 0.05 + owned.length * 0.008) * (0.3 + 0.7 * lean))) {
             const pool = owned.length && rng.chance(0.75) ? owned : propsIn(area, false);
             const [x, y] = at();
             if (pool.length) prop(rng.pick(pool), x, y, rng);
         }
-        if (x0 > 100 && rng.chance(0.035 + d * 0.11)) { const [x, y] = at(); hazard(rng.pick(hazardsIn(area)), x, y, rng); }
-        if (rng.chance(0.09)) {          // sand dollars drifting in a line
+        if (x0 > 100 && rng.chance(0.025 + d * 0.08)) { const [x, y] = at(); hazard(rng.pick(hazardsIn(area)), x, y, rng); }
+        if (rng.chance(0.06)) {          // sand dollars drifting in a line
             const [x, y] = at();
             for (let k = 0; k < 4; k++) item('coin', x + k * 1.2, y + Math.sin(k) * 0.4);
         }
         if (opening) return;
 
-        if (!under && x0 > 40 && rng.chance(0.009 * lean)) formation(rng, area, x0, y0);
+        if (!under && x0 > 40 && rng.chance(0.007 * lean)) formation(rng, area, x0, y0);
         const extra = state.worn.has('santasuit') ? 2 : 1;
-        if (rng.chance(0.005 * lean)) item('golden', ...at());
-        if (rng.chance(0.006 * extra * lean)) item('pile', ...at());
-        if (rng.chance(0.012 * lean)) item('espresso', ...at());
-        if (rng.chance(0.012 * lean)) item('loaded', ...at());
-        if (!under && rng.chance(0.004 * lean)) item('penguin', ...at());
-        if (!under && x0 > 80 && rng.chance(0.0025 * lean)) item('cradle', ...at());
-        if (!under && rng.chance(0.004 * extra * lean)) item('dreidel', ...at());
-        if (area === 'groove' && rng.chance(0.03)) item('portal', ...at());
-        if (under && rng.chance(0.1)) item('coffin', ...at());
-        for (const id of Object.keys(SEA_POWERS)) if (under && ready(id) && rng.chance(0.022)) item(id, ...at());
-        if (x0 > 60 && rng.chance((under ? 0.02 : 0.0035) * lean)) powerTrail(rng, under, x0, y0);
-        if (under && x0 > 40 && rng.chance(0.05)) { const [x, y] = at(); hazard(rng.pick(hazardsIn('under')), x, y, rng); }
+        if (rng.chance(0.004 * lean)) item('golden', ...at());
+        if (rng.chance(0.0045 * extra * lean)) item('pile', ...at());
+        if (rng.chance(0.008 * lean)) item('espresso', ...at());
+        if (rng.chance(0.008 * lean)) item('loaded', ...at());
+        if (!under && rng.chance(0.003 * lean)) item('penguin', ...at());
+        if (!under && x0 > 80 && rng.chance(0.002 * lean)) item('cradle', ...at());
+        if (!under && rng.chance(0.003 * extra * lean)) item('dreidel', ...at());
+        if (area === 'groove' && rng.chance(0.022)) item('portal', ...at());
+        if (under && rng.chance(0.07)) item('coffin', ...at());
+        for (const id of Object.keys(SEA_POWERS)) if (under && ready(id) && rng.chance(0.015)) item(id, ...at());
+        if (x0 > 60 && rng.chance((under ? 0.014 : 0.0025) * lean)) powerTrail(rng, under, x0, y0);
+        if (under && x0 > 40 && rng.chance(0.04)) { const [x, y] = at(); hazard(rng.pick(hazardsIn('under')), x, y, rng); }
         const rides = ridesIn(area);
-        if (x0 > 60 && rides.length && rng.chance(Math.min(0.007, 0.0025 + rides.length * 0.001) * lean)) {
-            // A speedboat only makes sense at the waterline.
-            const type = j === 0 && rides.includes('speedboat') && rng.chance(0.6) ? 'speedboat' : rng.pick(rides);
+        // A speedboat only makes sense at the waterline.
+        const waterline = j === 0 && rides.includes('speedboat');
+        const rideChance = Math.min(0.0105, 0.0025 + rides.length * 0.001) * lean * (waterline ? 6 : 1);
+        if (x0 > 60 && rides.length && rng.chance(rideChance)) {
+            const type = waterline && rng.chance(0.65) ? 'speedboat' : rng.pick(rides);
             const [x, y] = at();
             if (type !== 'speedboat') item('ride', x, y, { ride: type });
             else if (j === 0) item('ride', x, 3, { ride: type });

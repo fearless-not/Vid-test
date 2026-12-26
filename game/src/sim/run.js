@@ -3,7 +3,7 @@
  * No rendering or DOM access. Anything the view layer should react to is pushed
  * into `run.events`.
  */
-import { PHYSICS, AREAS, COMBOS, specialCombo, HAZARDS, LADDER, LAYERS, PENDING, POWERS, PROPS, COMBO_WINDOW, recipeFor, RIDES, RUSH_DURATION, WEARABLES, areaAt } from '../config.js';
+import { PHYSICS, AREAS, COMBOS, specialCombo, HAZARDS, LADDER, LAYERS, PENDING, POWERS, PROPS, COMBO_WINDOW, recipeFor, RIDES, RUSH_DURATION, WEARABLES, areaAt, startSnacks } from '../config.js';
 import { createRng } from '../core/rng.js';
 import { createGenerator } from './generator.js';
 import { bounceVelocity, clamp, cloudTop, cruiseSpeed, gravityAt, landsOn, stepVertical, tapVelocity } from './physics.js';
@@ -15,7 +15,7 @@ export function createRun({ seed = 1, boosts = [], wearing = [], best = 0, avail
         nextId: 1, clouds: [], items: [], props: [], hazards: [], events: [],
         boostsOwned: new Set(boosts), worn,
         time: 0, over: false, started: false, distance: 0, coins: 0,
-        snacks: PHYSICS.startSnacks,
+        snacks: startSnacks(best),
         best, newRecord: false, area: 'harbour', underwater: false, dives: worn.has('snorkel') ? 1 : 0,
         launching: false, rush: 0, stun: 0, invuln: 0, blind: 0,
         chain: [], chainTimer: 0, combo: 0, topHeight: 0, taps: 0, bounces: 0,

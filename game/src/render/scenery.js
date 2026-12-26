@@ -9,34 +9,44 @@ const CLOUDS = {
     space:   ['#e9ecff', '#bcc1f2', '#6f69b8']
 };
 
-/** A flat-bottomed cloud: round billows on top, a soft belly below, shaded grey-blue underneath. */
+/**
+ * Flat-bottomed fluffy clouds — three shapes, each replacing the old slab look:
+ * 0 = wide flat cloud (image-18), 1 = puffy cumulus with sparkle dots (image-19),
+ * 2 = tall stacked puff. The flat slab keeps the physics top (~+0.55) a clean line.
+ */
 export function cloudModel(assets, world, variant, width) {
     return assets.model(`cloud:${world}:${variant}:${width}`, (b) => {
         const [top, body, under] = CLOUDS[world];
+        const soft = { finish: 'cloud' };
+        const flat = width * 1.12;
         const paint = (cy) => (p) => {
             const h = Math.max(0, Math.min(1, (cy + p[1] + 0.62) / 1.35));
             return h < 0.4 ? mixHex(under, body, h / 0.4) : mixHex(body, top, (h - 0.4) / 0.6);
         };
-        const soft = { finish: 'cloud' };
-        // Flat, soft-bottomed base slab
-        b.rbox(paint(-0.2), width * 1.06, 0.66, 1.45, { pos: [0, -0.26, 0], ...soft }, 0.45);
-        // Puffs on the crown
-        const layout = [
-            [[-0.3, 0.14, 0.6], [0.02, 0.34, 0.78], [0.3, 0.16, 0.54]],
-            [[-0.28, 0.28, 0.56], [0.05, 0.12, 0.74], [0.31, 0.3, 0.5]],
-            [[0.2, 0.32, 0.64], [-0.16, 0.18, 0.7], [0.36, 0.04, 0.44]]
-        ][variant % 3];
-        for (const [fx, y, r] of layout) {
-            const rx = Math.min(width * 0.3, r * (0.8 + width * 0.1));
-            b.sphere(paint(y), 1, { pos: [fx * width, y, 0.05], scale: [rx, r * 0.64, Math.max(0.42, r * 0.58)], ...soft }, 22);
+        // The shared flat base slab: the landable surface.
+        b.rbox(paint(-0.2), flat, 0.42, 1.4, { pos: [0, -0.32, 0], ...soft }, 0.4);
+        if (variant === 0) {
+            // Wide & flat
+            for (const [fx, y, r] of [[-0.26, 0.18, 0.42], [0.02, 0.36, 0.62], [0.27, 0.2, 0.4]]) {
+                b.sphere(paint(y), 1, { pos: [fx * flat, y, 0.04], scale: [Math.min(flat * 0.32, r * (0.8 + flat * 0.1)), r * 0.72, Math.max(0.42, r * 0.58)], ...soft }, 22);
+            }
+            for (const s of [-1, 1]) b.sphere(paint(-0.2), 1, { pos: [s * flat * 0.4, -0.18, 0.3], scale: [Math.min(flat * 0.2, 0.4), 0.34, 0.58], ...soft }, 16);
+        } else if (variant === 1) {
+            // Puffy cumulus with sparkle dots
+            for (const [fx, y, r] of [[-0.26, 0.3, 0.52], [0.03, 0.46, 0.62], [0.28, 0.3, 0.46], [-0.11, 0.14, 0.42], [0.13, 0.16, 0.4]]) {
+                b.sphere(paint(y), 1, { pos: [fx * flat, y, 0.05], scale: [Math.min(flat * 0.3, r * (0.86 + flat * 0.08)), r * 0.78, Math.max(0.42, r * 0.6)], ...soft }, 24);
+            }
+            for (const [fx, fy] of [[-0.2, 0.56], [0.14, 0.7], [0.3, 0.5]]) b.sphere('#ffffff', 0.05, { pos: [fx * flat, fy, 0.44], finish: 'glow' }, 8);
+        } else {
+            // Tall & stacked
+            for (const [fx, y, r] of [[0, 0.22, 0.56], [-0.22, 0.06, 0.44], [0.24, 0.08, 0.46]]) {
+                b.sphere(paint(y), 1, { pos: [fx * flat * 0.6, y, 0.05], scale: [Math.min(flat * 0.36, r * (0.9 + flat * 0.08)), r * 0.64, Math.max(0.42, r * 0.56)], ...soft }, 22);
+            }
+            b.sphere(paint(0.42), 1, { pos: [0.02 * flat, 0.42, 0.05], scale: [Math.min(flat * 0.3, 0.6), 0.5, 0.44], ...soft }, 20);
+            for (const s of [-1, 1]) b.sphere(paint(-0.2), 1, { pos: [s * flat * 0.4, -0.16, 0.26], scale: [Math.min(flat * 0.2, 0.4), 0.32, 0.52], ...soft }, 16);
         }
-        // Two rounded cheeks at the base, a little in front, like a cloud's lower fringe
-        for (const s of [-1, 1]) {
-            const rx = Math.min(width * 0.18, 0.4);
-            b.sphere(paint(-0.2), 1, { pos: [s * width * 0.40, -0.16, 0.28], scale: [rx, 0.36, 0.58], ...soft }, 16);
-        }
-        // The underside
-        b.sphere(paint(-0.36), 1, { pos: [0, -0.38, 0.14], scale: [width * 0.4, 0.26, 0.6], ...soft }, 16);
+        // Warm belly under the slab
+        b.sphere(paint(-0.42), 1, { pos: [0, -0.46, 0.14], scale: [flat * 0.38, 0.2, 0.58], ...soft }, 16);
     }, null, { cast: true, receive: true });
 }
 
