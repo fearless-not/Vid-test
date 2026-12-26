@@ -1,6 +1,7 @@
 /** Narly: the flying neon-purple narwhal. An original procedural hero with animation and wearables. */
 import * as pc from '../../vendor/playcanvas.min.mjs';
 import { BOLT, catmull, mixHex, starOutline } from './geometry.js';
+import { variantify } from '../core/variants.js';
 
 /** Every colour of the hero in one place, so he is easy to recolour. */
 export const SKIN = {
@@ -190,7 +191,7 @@ function buildGoggles(b) {
 const fin = [[0.18, 0.08], [-0.05, 0.08], [-0.3, -0.04], [-0.54, -0.22], [-0.72, -0.44], [-0.84, -0.62], [-0.7, -0.68], [-0.5, -0.62], [-0.3, -0.5], [-0.12, -0.36], [0.04, -0.22], [0.14, -0.08]];
 const fluke = (s) => [[0.05, 0], [-0.24, s * 0.26], [-0.62, s * 0.62], [-0.86, s * 0.66], [-0.66, s * 0.34], [-0.62, s * 0.05], [-0.3, -s * 0.04]];
 
-export function createCreature(app, assets, wearing = []) {
+export function createCreature(app, assets, wearing = [], variants = {}) {
     const { model } = assets;
     const root = new pc.Entity('creature');
     app.root.addChild(root);
@@ -256,16 +257,16 @@ export function createCreature(app, assets, wearing = []) {
         return j;
     });
 
-    for (const id of worn) if (WEAR[id]) part(`wear:${id}`, WEAR[id]);
+    for (const id of worn) if (WEAR[id]) part(`wear:${id}:${variants[id] ?? 0}`, variantify(WEAR[id], variants[id] ?? 0));
 
-    const anim = { time: 0, flap: 0, squashT: 9, boostT: 9, joyT: 9, blink: 2, tilt: 0, open: 0 };
+    const anim = { time: 0, flap: 0, squashT: 9, boostT: 9, joyT: 9, blink: 2, blinkDouble: false, tilt: 0, open: 0, wagT: 9, tongueT: 9 };
 
     return {
         root, wearing: [...worn],
         trigger(kind) {
-            if (kind === 'bounce') anim.squashT = 0;
-            if (kind === 'boost') anim.boostT = 0;
-            if (kind === 'joy') anim.joyT = 0;
+            if (kind === 'bounce') { anim.squashT = 0; anim.wagT = 0; anim.tongueT = 0; }
+            if (kind === 'boost') { anim.boostT = 0; anim.wagT = 0; anim.tongueT = 0; }
+            if (kind === 'joy') { anim.joyT = 0; anim.wagT = 0; anim.tongueT = 0; }
         },
         /** mode: 'idle' | 'play' | 'dead' */
         update(dt, { mode = 'idle', vy = 0, vx = 10, stunned = false, happy = false, under = false, spin = 0, riding = false, frozen = false } = {}) {
@@ -274,9 +275,18 @@ export function createCreature(app, assets, wearing = []) {
             anim.time += dt;
             anim.squashT += dt;
             anim.boostT += dt;
+            anim.wagT += dt;
+            anim.tongueT += dt;
             anim.blink -= dt;
-            if (anim.blink < -0.12) anim.blink = 1.5 + Math.random() * 3;
+            if (anim.blink < -0.12) {
+                if (anim.blinkDouble) { anim.blink = 1.4 + Math.random() * 2.6; anim.blinkDouble = false; }
+                else {
+                    anim.blink = 1.4 + Math.random() * 2.6;
+                    if (Math.random() < 0.22) { anim.blink = 0.32; anim.blinkDouble = true; }   // a quick double-blink
+                }
+            }
             const t = anim.time;
+            const excited = happy || (anim.boostT < 1.2) || anim.squashT < 1.2 || anim.joyT < 1.2 || anim.wagT < 1.6;
             const boosting = anim.boostT < 0.45;
             const bouncing = anim.squashT < 0.45;
             const falling = mode === 'play' && !riding && (under ? -vy : vy) < -7;
@@ -285,7 +295,10 @@ export function createCreature(app, assets, wearing = []) {
             anim.flap += dt * { boost: 24, bounce: 14, fall: 17, fly: 9, idle: 2.6 }[state];
             const sweep = { boost: 34, bounce: 22, fall: 26, fly: 20, idle: 10 }[state];
             flippers.forEach((f) => f.setLocalEulerAngles(0, 0, Math.sin(anim.flap) * sweep));
-            tail.setLocalEulerAngles(Math.sin(anim.flap * 0.4) * 6, 0, Math.sin(anim.flap * 0.8 + 1) * (state === 'idle' ? 10 : 18));
+            const wag = anim.wagT < 0.75 ? (1 - anim.wagT / 0.75) : 0;
+            const tailSpeed = state === 'idle' ? 3 : (excited ? 26 : 14);
+            const tailAmp = state === 'idle' ? 12 : 20 + wag * 34 + (excited ? 8 : 0);
+            tail.setLocalEulerAngles(Math.sin(t * tailSpeed * 0.4) * 7, 0, Math.sin(t * tailSpeed + 1) * tailAmp);
 
             let sx = 1, sy = 1;
             if (bouncing) {
@@ -318,8 +331,14 @@ export function createCreature(app, assets, wearing = []) {
             mouth.enabled = anim.open > 0.08 || frozen;
             const o = frozen ? 0.8 : anim.open;
             mouth.setLocalScale(worried ? o * 0.75 : o, o * (worried ? 1.15 : 1), 1);
-            tongue.enabled = joyful;
-            tongue.setLocalEulerAngles(0, 0, Math.sin(t * 17) * 12 - Math.min(20, vx * 0.6));
+            const showing = (happy || anim.tongueT < 0.8) && !worried;
+            const inOut = anim.tongueT < 0.8 ? Math.sin(anim.tongueT / 0.8 * Math.PI * 2) : Math.sin(t * 12);
+            tongue.enabled = showing;
+            if (showing) {
+                const pop = anim.tongueT < 0.8 ? Math.max(0.15, Math.sin(anim.tongueT / 0.8 * Math.PI)) : 1;
+                tongue.setLocalScale(1, pop, 1);
+                tongue.setLocalEulerAngles(0, 0, Math.sin(t * 22) * (10 + inOut * 14) - Math.min(22, vx * 0.7));
+            }
             // Lids: half closed when cool, wide open in trouble, a happy squint in a frenzy.
             lids.setLocalPosition(0.9, shut ? 0.1 : worried ? 0.33 : happy ? 0.2 : 0.235, 0);
             lids.setLocalScale(1, shut ? 1.35 : 1, 1);

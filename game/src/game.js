@@ -17,11 +17,12 @@ import { createAmbience } from './render/ambience.js';
 import { createShopStage } from './render/shopstage.js';
 import { createIntro } from './render/intro.js';
 import { ELEMENTS } from './render/catalog.js';
+import { NEW_IDS, variantFor, saveVariant } from './core/variants.js';
 
 const FOV = 35;
 const RAINBOW = ['#ff4d6d', '#ffa23a', '#ffe93a', '#4ce07a', '#3ab8ff', '#9a6bff'];
 const SHOP_DEPTH = 6;                        // the shop is floated on a bright sky
-const DYING = 2.6, FREEZE_AT = 1.35;        // seconds from hitting the water
+const DYING = 2.6;                          // seconds from hitting the water
 const WORDS = ['BOING!', 'WHEE!', 'BONK!', 'SPROING!', 'YAHOO!', 'POW!'];
 
 export function createGame(app, canvas) {
@@ -37,7 +38,7 @@ export function createGame(app, canvas) {
     camera.camera.layers = camera.camera.layers.filter((l) => l !== pc.LAYERID_SKYBOX);   // we paint our own sky
     app.root.addChild(camera);
     const environment = createEnvironment(app, assets, camera, particles);
-    const world = createWorldView(app, assets, particles);
+    const world = createWorldView(app, assets, particles, (id) => variantFor(store.data, id));
     const ambience = createAmbience(app, assets, particles, (x, s) => environment.splash(x, s));
     const stage = createShopStage(app, assets, particles, canvas);
     const intro = createIntro(app, assets, particles);
@@ -85,10 +86,11 @@ export function createGame(app, canvas) {
     }
 
     function dress(wearing) {
-        const key = [...wearing].sort().join();
+        const variants = Object.fromEntries(wearing.map((id) => [id, variantFor(store.data, id)]));
+        const key = wearing.map((id) => `${id}:${variants[id] ?? 0}`).sort().join();
         if (creatureKey === key) return;
         creature?.destroy();
-        creature = createCreature(app, assets, wearing);
+        creature = createCreature(app, assets, wearing, variants);
         creatureKey = key;
     }
 
@@ -102,7 +104,7 @@ export function createGame(app, canvas) {
         if (item) dress([...wearing.filter((w) => WEARABLES.find((x) => x.id === w).slot !== item.slot), id]);
         else {
             dress(wearing);
-            if (SHOP.some((i) => i.id === id)) preview = elementModel(assets, id);
+            if (SHOP.some((i) => i.id === id)) preview = elementModel(assets, id, variantFor(store.data, id));
         }
     }
 
@@ -225,6 +227,17 @@ export function createGame(app, canvas) {
         shopPlay: () => { click(); fillScreen(); ready(); },
         fullscreen: () => { click(); if (document.fullscreenElement) document.exitFullscreen(); else fillScreen(); },
         select: (el) => { click(); showShop(el.dataset.id); },
+        variant: (el) => {
+            const id = el.dataset.id, v = Number(el.dataset.v);
+            if (!NEW_IDS.includes(id)) return;
+            saveVariant(store.data, id, v);
+            store.save();
+            click();
+            dress(wornList(store.data));
+            world.clear();          // re-render the sky with the new variant
+            showShop(id);
+            showPreview(id);
+        },
         buy: (el) => {
             const id = el.dataset.id;
             const result = purchase(store.data, id);
@@ -478,13 +491,14 @@ export function createGame(app, canvas) {
         mode = 'dying';
         deathTimer = DYING;
         iced = false;
-        fall.y = run.player.y;
-        fall.vy = 6;
-        shake = 0.7;
+        fall.y = 0;
+        fall.vy = 0;
+        shake = 0.9;
         audio.play('fallDown');
         ui.hint('');
-        environment.splash(e.x, 1);
-        for (let i = 0; i < 46; i++) particles.emit({ x: e.x + (Math.random() - 0.5) * 2, y: 0.3, z: 1, vx: (Math.random() - 0.5) * 9, vy: 4 + Math.random() * 13, g: 24, size: 0.3 + Math.random() * 0.5, life: 1.1, color: i % 3 ? '#d9f6ff' : '#ffffff' });
+        // the splash lands the very moment he drops in
+        environment.splash(e.x, 1.35);
+        for (let i = 0; i < 42; i++) particles.emit({ x: e.x + (Math.random() - 0.5) * 2.2, y: 0.3, z: 1, vx: (Math.random() - 0.5) * 10, vy: 4 + Math.random() * 14, g: 24, size: 0.3 + Math.random() * 0.5, life: 1.05, color: i % 3 ? '#d9f6ff' : '#ffffff' });
         bank();
     }
 
@@ -503,7 +517,16 @@ export function createGame(app, canvas) {
 
     function trail() {
         const p = run.player;
-        if (run.rush > 0 || p.bonus > 6 || p.vx > 23) RAINBOW.forEach((c, i) => particles.emit({ x: p.x - 0.8, y: p.y + (2.5 - i) * 0.22, z: -0.4, size: 0.5, life: 0.45, color: c }));
+        if (run.rush > 0 || p.bonus > 6 || p.vx > 23) {
+            // A fluent ribbon arc streaming behind Narly — one smooth sweep of colour, not stacked squares.
+            const ribbon = ['#8a63ff', '#3ab8ff', '#4ce07a', '#ffe93a', '#ff9a2e'];
+            for (let i = 0; i < 4; i++) {
+                const x = p.x - 0.9 - i * 1.55;
+                const y = p.y - 0.5 + Math.sin((p.x - i * 1.5) * 0.42 + clock * 5.2) * 0.9;
+                particles.emit({ x, y, z: -0.6, size: 1.05 - i * 0.16, life: 0.42, color: ribbon[i % ribbon.length], alpha: 0.9, shape: 'glow' });
+            }
+            if (Math.random() < 0.75) particles.emit({ x: p.x - 2.2, y: p.y + (Math.random() - 0.5) * 2.4, z: 0.9, size: 0.16 + Math.random() * 0.1, life: 0.5, color: '#ffffff', shape: 'star' });
+        }
         const flame = () => ['#ffdd55', '#ff8a2a', '#ff3b2a'][Math.floor(Math.random() * 3)];
         if (run.rush > 0) {     // Taco Turbo: the tusk burns like a rocket
             const tip = creature.tuskTip();
@@ -630,33 +653,40 @@ export function createGame(app, canvas) {
         }
 
         let y = mode === 'shop' ? SHOP_DEPTH : staged ? 6 : over ? OVER_HEIGHT : p.y;
+        let x = p.x;
+        let shaking = false;
         if (mode === 'dying') {
             const elapsed = DYING - deathTimer;
-            fall.vy -= 16 * dt;
-            fall.y += fall.vy * dt;
-            if (fall.y < -2.2) { fall.y = -2.2; fall.vy = 0; }      // the water holds him
-            y = fall.y;
-            if (elapsed < FREEZE_AT && Math.random() < dt * 30) particles.emit({ x: p.x + (Math.random() - 0.5) * 3, y: Math.min(0, y) + Math.random(), z: 1, vy: 3 + Math.random() * 3, size: 0.25 + Math.random() * 0.3, life: 0.8, color: '#e6fcff', shape: 'ring' });
-            if (!iced && elapsed >= FREEZE_AT) {
+            const riseT = Math.max(0, Math.min(1, (elapsed - 0.5) / 1.5));                   // then float back up
+            const smooth = riseT * riseT * (3 - 2 * riseT);
+            const buoy = Math.sin(elapsed * 2.6) * 0.42 + 0.38;
+            y = -2.2 * (1 - smooth) + 2.0 * smooth + smooth * buoy;
+            const settling = riseT > 0.92;                                                     // calm again at the top
+            shaking = riseT > 0 && !settling;
+            if (shaking) {
+                y += Math.sin(elapsed * 22) * 0.1 + Math.sin(elapsed * 31.7) * 0.06;          // shivering ice block
+                x = p.x + Math.sin(elapsed * 27) * 0.12 + Math.sin(elapsed * 13.1) * 0.08;
+            }
+            fall.y = y;
+            if (!iced && elapsed >= 0.5) {
                 iced = true;
                 audio.play('iceCrack');
                 ui.frost(true);
-                shake = 0.6;
-                particles.burst(p.x, y, { colors: ['#ffffff', '#bff4ff', '#7fd0ee'], shape: 'square', n: 54, speed: 10, size: 0.45, life: 0.75, g: 3 });
-                for (let i = 0; i < 18; i++) particles.emit({ x: p.x + (Math.random() - 0.5) * 7, y: y + (Math.random() - 0.5) * 5, z: 0.6, vx: (Math.random() - 0.5) * 3, vy: -1.6 - Math.random() * 2, size: 0.28 + Math.random() * 0.3, life: 2.2, color: '#e6fcff', shape: 'ring', spin: 2 });
+                shake = 0.55;
+                particles.burst(p.x, -0.6, { colors: ['#ffffff', '#bff4ff', '#7fd0ee'], shape: 'square', n: 42, speed: 9, size: 0.42, life: 0.75, g: 1.5 });
+                for (let i = 0; i < 10; i++) particles.emit({ x: p.x + (Math.random() - 0.5) * 7, y: -0.5 + (Math.random() - 0.5) * 5, z: 0.6, vx: (Math.random() - 0.5) * 3, vy: 1.4 + Math.random() * 2, size: 0.26 + Math.random() * 0.3, life: 2.0, color: '#e6fcff', shape: 'ring', spin: 2 });
             }
         }
         if (iced && (mode === 'dying' || over)) {
-            const grow = over ? 1 : 1 + Math.max(0, 1 - (DYING - deathTimer - FREEZE_AT) / 0.25) * 0.7;
-            placeIce(p.x, y, grow);
+            placeIce(mode === 'dying' ? x : p.x, y, 1);
         } else ice.enabled = frost.enabled = false;
 
         const idle = staged || mode === 'ready' || (frozen && !run.started);
-        const x = p.x;
         const still = over || iced;
         creature.root.setPosition(x, y + (idle ? 0.12 + Math.sin(clock * 2) * 0.12 : 0), 0);
         const size = still ? 1.15 : 1.2;
         creature.root.setLocalScale(size, size, size);
+        if (mode === 'dying' && shaking) creature.root.setEulerAngles(0, -12 + Math.sin(clock * 31) * 4, -16 + Math.sin(clock * 26) * 3.5);
         if (scramble > 0 && (scramble -= sdt) <= 0) dress(wornList(store.data));
         if (mount) {
             let under = run.ride?.type === 'motorcycle' ? 0.55 : run.ride?.type === 'broom' ? 0.75 : 0.9;

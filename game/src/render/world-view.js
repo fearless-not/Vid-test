@@ -3,9 +3,10 @@ import { LAYERS, areaAt } from '../config.js';
 import { ELEMENTS } from './catalog.js';
 import { cloudModel } from './scenery.js';
 import { createCrow } from './crow.js';
+import { variantify } from '../core/variants.js';
 
 /** A catalogue object as a fresh entity. */
-export const elementModel = (assets, id) => assets.model(`element:${id}`, ELEMENTS[id], null, { cast: true, receive: true });
+export const elementModel = (assets, id, variant = 0) => assets.model(`element:${id}:${variant}`, variantify(ELEMENTS[id], variant), null, { cast: true, receive: true });
 
 const SIZE = { bubble: 1, pearl: 1, starfish: 1, seahorse: 1.1, chest: 1.1, taco: 0.85, coin: 0.9, golden: 1.4, pile: 1.25, portal: 1.5, coffin: 1.1, espresso: 1, dreidel: 1.1, loaded: 0.95, penguin: 1.2, cradle: 1.25 };
 
@@ -29,10 +30,11 @@ const VITALS = {
     kayak:    (t, p) => Math.sin(t * 4.2 + p) * 7
 };
 
-export function createWorldView(app, assets, particles) {
+export function createWorldView(app, assets, particles, getVariant = () => 0) {
     const live = new Map();
     const pools = new Map();
     let frame = 0;
+    const t3 = (id) => getVariant(id);
 
     function view(id, key, make) {
         let v = live.get(id);
@@ -106,12 +108,14 @@ export function createWorldView(app, assets, particles) {
                 e.setPosition(c.x, c.y - dip, 0);
                 e.setLocalScale(1 + dip * 0.3, 1 - dip * 0.5, 1);
                 mirror(e, c.x, c.y, c.w * 0.4);
+                // a fresh bounce makes the cloud shiver and shed little sparkles
+                if (since < 0.12 && since >= 0) for (let k = 0; k < 5; k++) particles.quad(c.x + (Math.random() - 0.5) * c.w, c.y + 0.6, -0.6, 0.5 + Math.random() * 0.5, '#ffffff', 0.85, 'glow');
             }
 
             if (pickups) for (const item of run.items) {
                 if (item.taken || !visible(item.x, item.y)) continue;
                 const id = item.kind === 'ride' ? item.ride : item.kind;
-                const v = react(view(item.id, `i:${id}`, () => elementModel(assets, id)), item.x, item.y, run, dt), e = v.entity;
+                const v = react(view(item.id, `i:${id}`, () => elementModel(assets, id, t3(id))), item.x, item.y, run, dt), e = v.entity;
                 const bob = Math.sin(t * 3 + item.id) * 0.18;
                 const y = item.y + bob + v.oy;
                 e.setPosition(item.x + v.ox, y, 0);
@@ -131,7 +135,7 @@ export function createWorldView(app, assets, particles) {
 
             if (pickups) for (const o of run.props) {
                 if (!visible(o.x, o.y)) continue;
-                const v = react(view(o.id, `p:${o.type}`, () => elementModel(assets, o.type)), o.x, o.y, run, dt), e = v.entity;
+                const v = react(view(o.id, `p:${o.type}`, () => elementModel(assets, o.type, t3(o.type))), o.x, o.y, run, dt), e = v.entity;
                 const since = o.usedAt === undefined ? 9 : t - o.usedAt;
                 const pop = since < 0.6 ? Math.sin(since * 18) * Math.exp(-since * 5) * 0.5 : 0;
                 const floaty = o.type === 'ghost' || o.type === 'whale' || o.type === 'blimp';

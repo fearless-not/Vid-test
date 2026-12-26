@@ -3,24 +3,32 @@
 export const PHYSICS = {
     gravity: 15,
     specialBonus: 25,
-    tapVelocity: 14.5,        // one taco = one jump
+    tapVelocity: 16.5,        // one taco = one jump, launched more upwards
     momentumKeep: 0.3,
     maxRise: 40,
     maxFall: -18,
     airDrag: 0.08,
-    baseSpeed: 10,
-    speedPerMetre: 1 / 105,      // the flight keeps getting faster the farther it goes
-    maxSpeedGain: 19,
+    baseSpeed: 7.5,           // a slower, more upward flight
+    speedPerMetre: 1 / 150,   // climbs slower, so distances arrive later
+    maxSpeedGain: 13,
     speedStep: 250,             // metres between "speed up" announcements
     tapForward: 2,
     bonusDecay: 0.8,
     radius: 0.85,
     seaLevel: 0,
     step: 1 / 120,
-    launchVelocity: 28,       // bursting out of the sea at the start
+    launchVelocity: 30,       // bursting out of the sea at the start, more upward
     startSnacks: 4,
     maxSnacks: 12
 };
+
+/**
+ * Tacos per flight shrink as the player advances: the further you go, the fewer
+ * jumps each flight starts with.
+ */
+export function startSnacks(best = 0) {
+    return Math.max(2, PHYSICS.startSnacks - Math.floor(Math.max(0, best) / 200));
+}
 
 /** Four worlds stacked by height (metres above the sea), with the sea below zero. */
 export const LAYERS = { sunset: 110, groove: 270, space: 480, ceiling: 720, seaFloor: -56 };
