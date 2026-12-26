@@ -8,7 +8,7 @@ import { variantify } from '../core/variants.js';
 /** A catalogue object as a fresh entity. */
 export const elementModel = (assets, id, variant = 0) => assets.model(`element:${id}:${variant}`, variantify(ELEMENTS[id], variant), null, { cast: true, receive: true });
 
-const SIZE = { bubble: 1, pearl: 1, starfish: 1, seahorse: 1.1, chest: 1.1, taco: 0.85, coin: 0.9, golden: 1.4, pile: 1.25, portal: 1.5, coffin: 1.1, espresso: 1, dreidel: 1.1, loaded: 0.95, penguin: 1.2, cradle: 1.25 };
+const SIZE = { bubble: 1, pearl: 1, starfish: 1, seahorse: 1.1, chest: 1.1, taco: 0.85, coin: 0.9, golden: 1.4, pile: 1.25, portal: 1.5, coffin: 1.1, espresso: 1, dreidel: 1.1, loaded: 0.95, penguin: 1.2, cradle: 1.25, snorkel: 1.6 };
 
 /** Little per-element wobbles: how each thing sways on its own when nobody is near. */
 const VITALS = {
@@ -127,10 +127,13 @@ export function createWorldView(app, assets, particles, getVariant = () => 0) {
                 e.setEulerAngles(...spin);
                 const keen = notice(item, run.player);
                 const s = (SIZE[item.kind] || 1) * 1.3 * (1 + Math.sin(t * 5 + item.id) * 0.04 + keen * (0.16 + Math.sin(t * 22) * 0.07));
-                if (item.kind !== 'coin') drop(item.x, y, 3.2);
+                if (item.kind !== 'coin') drop(item.x, y, item.kind === 'snorkel' ? 4.6 : 3.2);
                 e.setLocalScale(s, s, s);
                 if (item.kind === 'golden' || item.kind === 'ride') particles.quad(item.x, y, -0.9, 5.5 + Math.sin(t * 4) * 0.5, '#fff6b0', 0.75, 'glow');
-                else if (item.kind === 'pile' || item.kind === 'portal' || item.kind === 'cradle') particles.quad(item.x, y, -0.9, 4.5, '#fff6c8', 0.4, 'glow');
+                else if (item.kind === 'snorkel') {
+                    particles.quad(item.x, y, -0.9, 6 + Math.sin(t * 3.4 + item.id) * 0.9, '#bff4ff', 0.9, 'glow');
+                    particles.quad(item.x, y, -0.9, 3.2 + Math.sin(t * 6 + item.id) * 0.55, '#ffffff', 0.85, 'ring');
+                } else if (item.kind === 'pile' || item.kind === 'portal' || item.kind === 'cradle') particles.quad(item.x, y, -0.9, 4.5, '#fff6c8', 0.4, 'glow');
             }
 
             if (pickups) for (const o of run.props) {

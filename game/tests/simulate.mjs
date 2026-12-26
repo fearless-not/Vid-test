@@ -4,8 +4,8 @@ import { reward } from '../src/core/progression.js';
 import { createBot } from '../src/sim/bot.js';
 import { createRun } from '../src/sim/run.js';
 
-export function playBot(seed, { boosts = [], wearing = [], maxSeconds = 420, idle = false } = {}) {
-    const run = createRun({ seed, boosts, wearing });
+export function playBot(seed, { boosts = [], wearing = [], catchables = [], maxSeconds = 420, idle = false } = {}) {
+    const run = createRun({ seed, boosts, wearing, catchables });
     const bot = createBot();
     run.tap();
     while (!run.over && run.time < maxSeconds) {
@@ -19,7 +19,7 @@ export function playBot(seed, { boosts = [], wearing = [], maxSeconds = 420, idl
 if (process.argv[1]?.endsWith('simulate.mjs')) {
     const n = Number(process.argv[2] || 60);
     const all = SHOP.filter((i) => i.kind !== 'wear').map((i) => i.id);
-    for (const [label, opts] of [['nothing bought', {}], ['everything bought', { boosts: all, wearing: ['snorkel', 'parachute', 'witch', 'helmet'] }], ['no input', { idle: true }]]) {
+    for (const [label, opts] of [['nothing bought', {}], ['everything bought', { boosts: all, wearing: ['parachute', 'witch', 'helmet'], catchables: ['snorkel'] }], ['no input', { idle: true }]]) {
         const runs = Array.from({ length: n }, (_, i) => playBot(i + 1, opts));
         const q = (f, p) => runs.map(f).sort((a, b) => a - b)[Math.floor(p * (n - 1))].toFixed(0);
         const reached = (y) => `${Math.round(100 * runs.filter((r) => r.topHeight >= y).length / n)}%`;

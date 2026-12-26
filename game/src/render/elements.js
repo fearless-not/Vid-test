@@ -653,6 +653,15 @@ export const ELEMENTS = {
         b.sphere('#ffe14d', 0.16, { pos: [1.14, 0.05, 0.28], scale: [1, 1, 0.5] }, 10);
     },
 
+    snorkel(b) {
+        // A waterproof diving mask with a curved breathing tube.
+        b.sphere('#23233a', 0.5, { pos: [0, 0.38, -0.06], scale: [1.35, 0.8, 0.6], ...MATTE }, 28);
+        b.sphere('#a8ecff', 0.44, { pos: [0, 0.38, 0.12], scale: [1.32, 0.74, 0.5], finish: 'metal' }, 28);
+        b.sphere('#ffffff', 0.1, { pos: [0.42, 0.58, 0.42], finish: 'glow' }, 10);
+        b.sweep('#ffb020', [[0.48, 0.46, 0], [0.74, 0.02, 0.02], [0.62, -0.85, 0.06]], [0.13, 0.085], {}, 14, 24);
+        b.sphere('#ff4d4d', 0.11, { pos: [0.62, -0.98, 0.06] }, 12);
+        b.torus('#23233a', 0.47, 0.07, { pos: [0, 0.38, 0.02], rot: [8, 0, 0], scale: [1.36, 0.82, 0.62], ...MATTE }, 1, 40);
+    },
     teacup(b) {
         b.lathe('#e2453f', [[0.02, -0.35], [0.6, -0.3], [0.76, 0.05], [0.86, 0.42], [0.7, 0.42], [0.6, 0.14], [0.02, -0.08]], {}, 32, 28);
         b.sphere('#efd9b4', 0.6, { pos: [0, 0.14, 0], scale: [1.1, 0.42, 0.92], finish: 'matte' }, 26);

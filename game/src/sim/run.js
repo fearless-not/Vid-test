@@ -9,14 +9,15 @@ import { createGenerator } from './generator.js';
 import { bounceVelocity, clamp, cloudTop, cruiseSpeed, gravityAt, landsOn, stepVertical, tapVelocity } from './physics.js';
 
 /** `available` lists the pending things that now have an approved design. */
-export function createRun({ seed = 1, boosts = [], wearing = [], best = 0, available = PENDING } = {}) {
+export function createRun({ seed = 1, boosts = [], wearing = [], catchables = [], best = 0, available = PENDING } = {}) {
     const worn = new Set(wearing.filter((id) => WEARABLES.some((w) => w.id === id)));
     const state = {
         nextId: 1, clouds: [], items: [], props: [], hazards: [], events: [],
         boostsOwned: new Set(boosts), worn,
+        catchables: new Set(catchables),
         time: 0, over: false, started: false, distance: 0, coins: 0,
         snacks: startSnacks(best),
-        best, newRecord: false, area: 'harbour', underwater: false, dives: worn.has('snorkel') ? 1 : 0,
+        best, newRecord: false, area: 'harbour', underwater: false, dives: 0,
         launching: false, rush: 0, stun: 0, invuln: 0, blind: 0,
         chain: [], chainTimer: 0, combo: 0, topHeight: 0, taps: 0, bounces: 0,
         ride: null, spin: 0,
@@ -212,6 +213,7 @@ export function createRun({ seed = 1, boosts = [], wearing = [], best = 0, avail
         case 'chest':
             for (let i = 0; i < 18; i++) state.items.push({ id: state.nextId++, kind: 'coin', x: item.x + 3 + (i % 6) * 1.5, y: item.y - 2 + Math.floor(i / 6) * 1.6, taken: false });
             break;
+        case 'snorkel': state.dives = Math.max(state.dives, 1); break;
         }
         if (POWERS.includes(item.kind)) climb(item.kind);
     }
@@ -386,7 +388,7 @@ export function createRun({ seed = 1, boosts = [], wearing = [], best = 0, avail
                     item.y += (my / md) * pull;
                 }
             }
-            const grab = ['pile', 'portal', 'ride', 'coffin', 'penguin', 'cradle'].includes(item.kind) ? reach + 0.8 : reach;
+            const grab = ['pile', 'portal', 'ride', 'coffin', 'penguin', 'cradle', 'snorkel'].includes(item.kind) ? reach + 1.1 : reach;
             const dx = p.x - item.x, dy = p.y - item.y;
             if (dx * dx + dy * dy < grab * grab) collect(item);
         }

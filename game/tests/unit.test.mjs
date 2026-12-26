@@ -177,8 +177,12 @@ test('falling in the sea ends the flight without a snorkel', () => {
     assert.ok(types(run).includes('gameover'));
 });
 
-test('with a snorkel: one dive, upside-down controls, then back out', () => {
-    const run = bare({ wearing: ['snorkel'] });
+test('with a caught snorkel: one dive, upside-down controls, then back out', () => {
+    const run = bare({ catchables: ['snorkel'] });
+    // catch it once (the sky spawn, or a direct pickup) — one dive per run
+    itemAt(run, 'snorkel');
+    run.step();
+    assert.equal(run.dives, 1);
     fallIn(run);
     assert.equal(run.underwater, true);
     assert.equal(run.snacks, 6, 'two bonus tacos on the way in');
@@ -227,7 +231,7 @@ test('bought things appear in the sky; unbought ones never do', () => {
     assert.ok([...none].filter((id) => PROPS[id]).every((id) => PROPS[id].free));
     assert.ok(![...none].some((id) => RIDES[id]?.price));
     const all = tour(BOOSTS.map((b) => b.id));
-    for (const b of BOOSTS.filter((b) => (PROPS[b.id]?.area ?? '') !== 'under' && b.id !== 'submarine')) assert.ok(all.has(b.id), b.id);
+    for (const b of BOOSTS.filter((b) => (PROPS[b.id]?.area ?? '') !== 'under' && b.id !== 'submarine' && b.kind !== 'catch')) assert.ok(all.has(b.id), b.id);
 });
 
 test('the world is endless and stays a bounded size', () => {
@@ -244,9 +248,8 @@ test('shop: locked, buy, wear, take off', () => {
     save.coins = 500;
     assert.equal(purchase(save, 'snorkel'), 'bought');
     assert.equal(save.coins, 400);
-    assert.equal(save.equipped.face, 'snorkel');
-    assert.equal(purchase(save, 'snorkel'), 'removed');
-    assert.equal(purchase(save, 'snorkel'), 'worn');
+    assert.equal(save.equipped.face, undefined, 'catchables are not a wearable');
+    assert.equal(purchase(save, 'snorkel'), null, 'bought catchables cannot be un-bought');
     assert.equal(purchase(save, 'balloon'), 'bought');
     assert.equal(itemState(save, 'balloon').status, 'active');
     assert.equal(purchase(save, 'balloon'), null);
@@ -288,7 +291,7 @@ test('the autopilot can play: flights last, and everything bought goes further',
     const median = (opts) => Array.from({ length: 30 }, (_, i) => playBot(i + 1, opts).distance).sort((a, b) => a - b)[15];
     const plain = median({});
     assert.ok(plain > 200, `${plain}`);
-    assert.ok(median({ boosts: BOOSTS.map((b) => b.id), wearing: ['snorkel', 'helmet', 'parachute'] }) > plain * 1.5);
+    assert.ok(median({ boosts: BOOSTS.filter((b) => b.kind !== 'catch').map((b) => b.id), wearing: ['parachute', 'helmet', 'witch'], catchables: ['snorkel'] }) > plain * 1.5);
 });
 
 test('tacos are capped at twelve', () => {

@@ -29,7 +29,9 @@ export function purchase(save, id) {
 
 export const wornList = (save) => Object.values(save.equipped);
 /** Owned bounce objects and vehicles: the things that now appear in the sky. */
-export const boostList = (save) => save.owned.filter((id) => find(id) && !find(id).slot);
+export const boostList = (save) => save.owned.filter((id) => find(id) && !find(id).slot && find(id).kind !== 'catch');
+/** Owned catchables: the things that spawn in-flight to be caught. */
+export const catchList = (save) => save.owned.filter((id) => find(id) && find(id).kind === 'catch');
 
 /** Sand dollars for a flight: what was picked up plus one per 10 metres. */
 export function reward(run) {

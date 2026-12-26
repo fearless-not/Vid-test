@@ -17,6 +17,7 @@ export function createUI(actions) {
     let selected = SHOP[0].id;
     let hudCache = {};
     let toastTimer = 0, bannerTimer = 0, lockTimer = 0;
+    let lastShop = { coins: null, owned: null };
 
     for (const [name, icon] of Object.entries({ coin: coinIcon, snack: snackIcon, chest: chestIcon, gear: gearIcon, home: homeIcon, replay: replayIcon, pause: pauseIcon, flag: flagIcon, medal: medalIcon })) {
         document.querySelectorAll(`[data-icon="${name}"]`).forEach((e) => { e.innerHTML = icon; });
@@ -175,12 +176,30 @@ export function createUI(actions) {
         shop(save, { select, fresh = false } = {}) {
             if (select) selected = select;
             else if (fresh) selected = SHOP[0].id;
-            $('#shop-coins').textContent = fmt(save.coins);
+            const coins = save.coins;
+            $('#shop-coins').textContent = fmt(coins);
+            // celebrate the change: a pop on the purse when the coins move,
+            // and a flash on whichever card was just bought
+            const purse = $('.shop-purse');
+            if (lastShop.coins !== coins && !fresh) {
+                purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump');
+            }
+            const justBought = new Set();
+            if (!fresh && lastShop.owned) {
+                for (const item of SHOP) {
+                    if (save.owned.includes(item.id) && !lastShop.owned.has(item.id)) justBought.add(item.id);
+                }
+            }
             const scroll = $('#shop-list').scrollTop;
             const states = new Map(SHOP.map((item) => [item.id, itemState(save, item.id)]));
             const owned = (st) => ['active', 'owned', 'worn'].includes(st.status);
             const labelFor = (item, st) => {
-                if (owned(st)) return st.status === 'worn' ? 'TAKE OFF' : st.status === 'owned' ? 'WEAR' : '✓ OWNED';
+                if (owned(st)) {
+                    if (st.status === 'worn') return 'TAKE OFF';
+                    if (st.status === 'owned' && item.kind === 'catch') return 'CATCH IN SKY';
+                    if (st.status === 'owned') return 'WEAR';
+                    return '✓ OWNED';
+                }
                 return `${coinIcon}${fmt(st.price)}`;
             };
             // Locked items sit inside a frosted ice block with a big coin price underneath;
@@ -193,12 +212,14 @@ export function createUI(actions) {
                 const button = owned(st)
                     ? `<button class="price-label owned" data-action="buy" data-id="${item.id}" aria-label="${aria}">${checkIcon}<span class="lbl">${labelFor(item, st)}</span></button>`
                     : `<button class="price-label ${st.status}" data-action="buy" data-id="${item.id}" aria-label="${aria}" ${st.status === 'locked' ? 'disabled' : ''}>${coinIcon}<span>${fmt(st.price)}</span></button>`;
-                return `<article class="card ${st.status} ${item.kind}${tile} ${item.id === selected ? 'selected' : ''}" data-item="${item.id}">
+                const freshClass = justBought.has(item.id) ? ' fresh' : '';
+                return `<article class="card ${st.status} ${item.kind}${tile}${freshClass} ${item.id === selected ? 'selected' : ''}" data-item="${item.id}">
                     <button class="preview" data-action="select" data-id="${item.id}" aria-label="Preview ${item.name}">${itemIcon(item.id, v)}</button>
                     ${button}
                 </article>`;
             }).join('');
             $('#shop-list').scrollTop = fresh ? 0 : scroll;
+            lastShop = { coins, owned: new Set(save.owned) };
             const item = SHOP.find((i) => i.id === selected);
             $('#shop-preview-name').textContent = item.name;
             $('#shop-preview-desc').textContent = item.desc;

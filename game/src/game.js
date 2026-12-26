@@ -2,11 +2,10 @@
 import * as pc from '../vendor/playcanvas.min.mjs';
 import { AREAS, HAZARDS, PHYSICS, RIDES, SHOP, WEARABLES } from './config.js';
 import { createStore } from './core/save.js';
-import { bankRun, boostList, itemState, purchase, reward, wornList } from './core/progression.js';
+import { bankRun, boostList, catchList, itemState, purchase, reward, wornList } from './core/progression.js';
 import { createAudio } from './core/audio.js';
 import { createInput } from './core/input.js';
 import { createRun } from './sim/run.js';
-import { cruiseSpeed } from './sim/physics.js';
 import { createAssets } from './render/assets.js';
 import { createCreature } from './render/narly.js';
 import { createEnvironment } from './render/environment.js';
@@ -52,7 +51,7 @@ export function createGame(app, canvas) {
     const view = { x: 0, y: 6, width: 10, height: 13, dist: 20, offset: undefined, under: false, submerged: false };
     const fall = { y: 0, vy: 0 };
     const autopilot = { bot: null };
-    let mount = null, scramble = 0, wake = 0, shopItem = null, iced = false, pace = 0, words = 0;
+    let mount = null, scramble = 0, wake = 0, shopItem = null, iced = false, words = 0;
     // Where he lands, Narly is frozen into a block of ice.
     const icePane = assets.vertexMaterial({ gloss: 0.92, specular: 0.55, glow: 0.55, opacity: 0.54, fog: false });
     const ice = assets.model('sky:icecube', (b) => b.rbox((p) => (p[1] > 1.2 ? '#ffffff' : p[1] < -1 ? '#8fd8f2' : '#d4f4ff'), 4.7, 3.5, 2.8, {}, 0.22), icePane);
@@ -129,7 +128,7 @@ export function createGame(app, canvas) {
 
     function newRun() {
         bank();
-        run = createRun({ seed: ++seed, boosts: boostList(store.data), wearing: wornList(store.data), best: store.data.best, available: Object.keys(ELEMENTS) });
+        run = createRun({ seed: ++seed, boosts: boostList(store.data), wearing: wornList(store.data), catchables: catchList(store.data), best: store.data.best, available: Object.keys(ELEMENTS) });
         previousBest = store.data.best;
         accumulator = 0;
         shake = 0;
@@ -146,7 +145,6 @@ export function createGame(app, canvas) {
         ui.blind(null);
         ui.frost(false);
         iced = false;
-        pace = 0;
         environment.reset('harbour', gameView(run.player));
         audio.setSong('harbour');
     }
@@ -364,6 +362,13 @@ export function createGame(app, canvas) {
                 break;
             case 'pickup':
                 if (e.kind !== 'coin') creature.trigger('joy');
+                if (e.kind === 'snorkel') {
+                    dress([...wornList(store.data), 'snorkel']);
+                    audio.play('rocketBoost');
+                    ui.toast('SNORKEL!', '#bff4ff');
+                    particles.burst(e.x, e.y, { colors: ['#bff4ff', '#ffffff', '#7fe4ff'], shape: 'ring', n: 30, speed: 9, size: 0.55, life: 0.7, g: 0 });
+                    break;
+                }
                 if (e.kind === 'taco') {
                     audio.play('energy');
                     particles.burst(e.x, e.y, { colors: ['#ffc94a', '#7ed957', '#ff6b4a'], n: 8, speed: 5, size: 0.3, life: 0.4, g: 6 });
@@ -494,7 +499,6 @@ export function createGame(app, canvas) {
         fall.y = 0;
         fall.vy = 0;
         shake = 0.9;
-        audio.play('fallDown');
         ui.hint('');
         // the splash lands the very moment he drops in
         environment.splash(e.x, 1.35);
@@ -510,7 +514,6 @@ export function createGame(app, canvas) {
         ui.clearMessages();
         go('over');
         framed = false;             // cut straight to the end-screen framing
-        audio.play('gameover');
         // the frost creeps in for the tally, and stays for the whole screen
         ui.frost(true);
     }
@@ -642,15 +645,6 @@ export function createGame(app, canvas) {
         const low = over ? [] : world.sync(run, view.x, view.y, view.width / 2, view.height / 2, { pickups: !staged, dt: sdt });
         environment.backdrop(over ? view : null);
         ui.blind(mode === 'play' && run.blind > 0 ? run.blindBy : null);
-
-        // Every so often the whole flight shifts up a gear, and says so.
-        if (mode === 'play') {
-            const tier = Math.floor(run.distance / PHYSICS.speedStep);
-            if (tier > pace) {
-                pace = tier;
-                if (cruiseSpeed(run.distance) < PHYSICS.baseSpeed + PHYSICS.maxSpeedGain) { ui.toast('SPEED UP!', '#ffe14d'); audio.play('turbo'); shake = Math.max(shake, 0.4); }
-            }
-        }
 
         let y = mode === 'shop' ? SHOP_DEPTH : staged ? 6 : over ? OVER_HEIGHT : p.y;
         let x = p.x;

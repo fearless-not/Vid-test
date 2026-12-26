@@ -55,10 +55,10 @@ void main() {
         col = mix(uShallow, uDeep, smoothstep(0.0, 9.0, depth));
         // slanting shafts of light and a moving net of caustics just below the surface
         float shaft = sin(x * 0.62 + depth * 0.22 + t * 0.35) * sin(x * 0.27 - depth * 0.08 - t * 0.22);
-        col += uShallow * pow(max(shaft, 0.0), 3.0) * 0.55 * exp(-depth * 0.16);
+        col += uShallow * pow(max(shaft, 0.0), 2.6) * 0.75 * exp(-depth * 0.13);
         float n = noise(vec2(x * 1.5 + t * 0.5, depth * 2.4 - t * 0.7)) + noise(vec2(x * 2.7 - t * 0.8, depth * 3.1 + t * 0.4));
         col += uFoam * pow(clamp(1.0 - abs(n - 1.0) * 2.4, 0.0, 1.0), 3.0) * 0.13 * exp(-depth * 0.7);
-        foam = smoothstep(0.34, 0.02, depth) * (0.45 + 0.55 * noise(vec2(x * 3.2 - t * 1.3, depth * 9.0)));
+        foam = smoothstep(0.32, 0.02, depth) * (0.5 + 0.5 * noise(vec2(x * 3.2 - t * 1.3, depth * 9.0)));
     } else {
         float z = vWorld.z;
         float e = 0.08;

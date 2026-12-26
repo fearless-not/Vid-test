@@ -227,10 +227,11 @@ await step('shop: buy, wear and take off; boosts appear in flight', async () => 
     await phone.evaluate(() => { window.__game.store.data.coins = 1000; window.__game.store.save(); });
     await press(phone, '[data-screen="menu"] [data-action="shop"]');
     await press(phone, '.card .buy[data-id="snorkel"]');
-    assert.equal((await saved(phone)).equipped.face, 'snorkel');
-    assert.ok(await phone.evaluate(() => window.__game.debug.creature.wearing.includes('snorkel')));
+    const saveAfterBuy = await saved(phone);
+    assert.ok(saveAfterBuy.owned.includes('snorkel'));
+    assert.equal(saveAfterBuy.equipped.face, undefined, 'catchables are not wearable');
+    assert.ok(!(await saved(phone)).owned.includes('face'));
     await press(phone, '.card .buy[data-id="snorkel"]');
-    assert.equal((await saved(phone)).equipped.face, undefined);
     await press(phone, '.card .buy[data-id="snorkel"]');
     await shot(phone, 'chest-wearables');
     await press(phone, '.card .buy[data-id="balloon"]');
@@ -251,6 +252,11 @@ await step('with the snorkel you dive, controls flip, and you come back up', asy
     await tapSky();
     await until(phone, () => window.__game.debug.run.player.y > 3);
     await clearSky(phone);
+    await phone.evaluate(() => {
+        const r = window.__game.debug.run;
+        r.items.push({ id: r.nextId++, kind: 'snorkel', x: r.player.x, y: r.player.y + 1, taken: false });
+    });
+    await until(phone, () => (window.__game.debug.run.dives ?? 0) >= 1, 'caught the snorkel');
     await phone.evaluate(() => { const r = window.__game.debug.run; r.launching = false; Object.assign(r.player, { y: 2, vy: -12 }); });
     await until(phone, () => window.__game.debug.run.underwater);
     await hover(phone, -12);
@@ -284,7 +290,7 @@ await step('progress survives a reload', async () => {
     await phone.waitForFunction(() => window.__game);
     const after = await phone.evaluate(() => window.__game.store.data);
     assert.deepEqual([...after.owned].sort(), [...before.owned].sort());
-    assert.equal(after.equipped.face, 'snorkel');
+    assert.ok(after.owned.includes('snorkel'));
 });
 
 console.log('Desktop (1280x720, keyboard and mouse)');
