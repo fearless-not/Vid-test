@@ -8,18 +8,17 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>NARLYA Aloft</title>
+    <title>NARLY</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <canvas id="game-canvas" aria-label="NARLYA Aloft game"></canvas>
+    <canvas id="game-canvas" aria-label="NARLY game"></canvas>
     <div class="scene-grade" aria-hidden="true"></div>
     <div id="loading">Fluffing the clouds…</div>
 
     <div id="blind" hidden></div>
-    <div id="frost" hidden aria-hidden="true"></div>
-    <div id="rotate" role="alert"><div class="phone"></div><b>Turn your phone sideways</b><span>NARLYA flies in widescreen.</span></div>
+    <div id="rotate" role="alert"><div class="phone"></div><b>Turn your phone sideways</b><span>NARLY flies in widescreen.</span></div>
     <div id="deep" hidden aria-hidden="true"><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path fill="#04142b" d="M0 200V90l40-35 30 40 25-70 35 95 60 20 50-30 55 50 90 10 70-40 40 20 60 15 50-45 30 15 35-90 30 70 40-30 30 55 30-20v70Z"/><g stroke="#0d3550" stroke-width="9" stroke-linecap="round" fill="none"><path d="M180 200v-50l-20-30m20 45 22-28M520 200v-45l18-28m-18 40-22-24M300 200q-18-30 0-55t0-50"/></g></svg></div>
     <div id="hud" hidden>
         <div class="top">
@@ -48,7 +47,7 @@
                 <div class="pill"><i data-icon="coin"></i><span id="menu-coins">0</span></div>
             </div>
         </div>
-        <h1 class="logo" aria-label="NARLYA Aloft"><span class="word" aria-hidden="true"><i>N</i><i>A</i><i>R</i><i>L</i><i>Y</i><i>A</i></span><span class="sub" aria-hidden="true">ALOFT</span></h1>
+        <h1 class="logo" aria-label="NARLY"><span class="word" aria-hidden="true"><i>N</i><i>A</i><i>R</i><i>L</i><i>Y</i></span></h1>
         <div class="menu-buttons">
             <button class="chest" data-action="shop" aria-label="Shop"><i data-icon="chest"></i></button>
             <button class="big" data-action="play" data-primary>PLAY</button>
@@ -100,24 +99,20 @@
         </div>
     </section>
 
-    <section data-screen="over" class="modal" hidden>
-        <div class="panel">
-            <div class="stage">
-                <button class="square over-home" data-action="menu" aria-label="Home"><i data-icon="home"></i></button>
-                <div class="over-purse" aria-label="Sand dollar purse"><i data-icon="coin"></i><span id="over-total">0</span></div>
-                <div class="over-flag"><i data-icon="flag"></i></div>
-                <p class="over-label"><span>DISTANCE</span></p>
-                <div class="result" id="over-distance">0 m</div>
-                <div class="earned" aria-label="Sand dollars earned"><span id="over-coins">+0</span><i data-icon="coin"></i></div>
-                <div class="over-best"><i data-icon="medal"></i><b id="over-best">0 m</b></div>
-                <div id="over-record" class="record">NEW RECORD!</div>
-                <p class="over-stats"><span id="over-title">Splashdown!</span> Highest <b id="over-height">0 m</b></p>
-                <div id="over-ice"><span id="over-alert" class="alert" title="You can buy something" hidden>!</span></div>
-                <div class="over-buttons">
-                    <button class="square chest" data-action="shop" aria-label="Shop"><i data-icon="chest"></i></button>
-                    <button class="primary again" data-action="restart" data-primary aria-label="Play again"><svg viewBox="0 0 64 64"><path d="M47 21A19 19 0 1 0 51 33" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M37 22h18V5Z" fill="currentColor"/></svg></button>
-                </div>
-            </div>
+    <section data-screen="over" hidden>
+        <div class="over-shade" aria-hidden="true"></div>
+        <button class="over-home" data-action="menu" aria-label="Home"><i data-icon="home"></i></button>
+        <div class="over-purse" aria-label="Sand dollar purse"><i data-icon="coin"></i><span id="over-total">0</span></div>
+        <div class="over-center">
+            <div class="over-label"><svg class="over-pennant" viewBox="0 0 30 46" aria-hidden="true"><line x1="15" y1="10" x2="15" y2="45" stroke="#eafeff" stroke-width="3.4" stroke-linecap="round"/><path d="M15 3 L29 9.5 L15 17 Z" fill="#36b6e2" stroke="#eafeff" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="over-label-row"><i></i><b>DISTANCE</b><i></i></span></div>
+            <div class="result" id="over-distance">0 m</div>
+            <div class="earned" aria-label="Sand dollars earned"><span id="over-coins">+0</span><i data-icon="coin"></i></div>
+            <div class="over-best" aria-label="Best distance"><span class="over-rosette" aria-hidden="true"><i data-icon="medal"></i></span><span class="over-best-pill"><b id="over-best">0 m</b></span><div id="over-record" class="over-record" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4.7 11.6 12.6.4-9.8 8 3.5 12.4L20 26.2l-10.9 7.3 3.5-12.4-9.8-8 12.6-.4Z"/></svg></div></div>
+        </div>
+        <div id="over-ice"><span id="over-alert" class="alert" title="You can buy something" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4.4 8.6 9.4-4.3 1.1 10 9.5 3.6-6.6 8 7.2 7.6-9.5 3.5-2.9 9.6-8.9-4.9L14.2 38l-2.8-9.7-9.5-3.6 7.3-7.5-6.5-8 9.6-3.6 1-10 9.4 4.3Z" fill="#ffd23e" stroke="#8a4a00" stroke-width="2" stroke-linejoin="round"/><path d="M23.5 8 L12.5 22.5 H19 L16.5 33 L27.5 18.5 H21.5 Z" fill="#8a4a00" stroke="#8a4a00" stroke-width="1.4" stroke-linejoin="round"/></svg></span></div>
+        <div class="over-buttons">
+            <button class="over-chest" data-action="shop" aria-label="Shop"><i data-icon="chest"></i></button>
+            <button class="over-again primary" data-action="restart" data-primary aria-label="Play again"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M47 21A19 19 0 1 0 51 33" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M37 22h18V5Z" fill="currentColor"/></svg></button>
         </div>
     </section>
 

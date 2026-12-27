@@ -1,4 +1,4 @@
-/** Builds dist/narly-aloft.zip containing only what players need. No dependencies. */
+/** Builds dist/narly.zip containing only what players need. No dependencies. */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,5 +44,5 @@ end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(directory.length, 12); end.writeUInt32LE(offset, 16);
 await mkdir(join(root, 'dist'), { recursive: true });
 const zip = Buffer.concat([...locals, directory, end]);
-await writeFile(join(root, 'dist/narly-aloft.zip'), zip);
-console.log(`dist/narly-aloft.zip: ${files.length} files, ${(zip.length / 1e6).toFixed(2)} MB`);
+await writeFile(join(root, 'dist/narly.zip'), zip);
+console.log(`dist/narly.zip: ${files.length} files, ${(zip.length / 1e6).toFixed(2)} MB`);

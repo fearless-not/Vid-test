@@ -240,7 +240,7 @@ export const ELEMENTS = {
     },
     rainbow(b) {
         // A fluent, smooth ribbon arc sweeping up — six candy stripes on one gentle path,
-        // with white sparkles along it (the ribbon NARLYA rides when she jumps).
+        // with white sparkles along it (the ribbon NARLY rides when she jumps).
         const path = [[-1.7, -1.3], [-0.85, -0.72], [-0.1, 0.12], [0.75, 0.78], [1.7, 1.3]];
         const stripes = ['#8a63ff', '#4a6bff', '#3ad8ff', '#4ce07a', '#ffe23a', '#ff5a3a'];
         stripes.forEach((c, i) => {

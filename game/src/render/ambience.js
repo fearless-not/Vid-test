@@ -244,7 +244,7 @@ export function createAmbience(app, assets, particles, splash) {
                     f.e.enabled = under;
                     if (!under) continue;
                     const x = cx + f.dx + Math.sin(time * 2 + i) * 0.3, y = cy + f.dy + Math.sin(time * 2.6 + i * 2) * 0.2;
-                    // they scatter as NARLYA tears through
+                    // they scatter as NARLY tears through
                     if (Math.hypot(x - player.x, y - player.y) < 5) { f.flee = 1; f.away = y > player.y ? 1 : -1; }
                     f.flee = Math.max(0, f.flee - dt * 0.6);
                     f.e.setPosition(x, y + f.away * f.flee * 3, s.z);

@@ -1,5 +1,5 @@
 /**
- * The title scene: NARLYA bursts in from the left while snacks and silly things
+ * The title scene: NARLY bursts in from the left while snacks and silly things
  * tumble around him at different depths. Tap him and he shows off.
  */
 import * as pc from '../../vendor/playcanvas.min.mjs';
@@ -81,7 +81,7 @@ export function createIntro(app, assets, particles) {
                 c.e.setLocalScale(unit * 0.75, unit * 0.75, unit * 0.75);
             }
 
-            // NARLYA: swoops in from off-screen with a barrel roll, then hovers, big and pleased with himself.
+            // NARLY: swoops in from off-screen with a barrel roll, then hovers, big and pleased with himself.
             const k = Math.min(1, age / 1.1), ease = back(k);
             const spin = cheer < 0.8 ? (cheer / 0.8) * 360 : 0;
             const size = 1.75 * unit * (cheer < 0.8 ? 1 + Math.sin((cheer / 0.8) * Math.PI) * 0.18 : 1);

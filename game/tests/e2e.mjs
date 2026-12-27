@@ -55,7 +55,7 @@ async function press(page, selector) {
     await wait(450);
     // On a busy machine the entrance animation and the end-of-run tap lock both last longer than that.
     await page.waitForFunction((s) => {
-        const panel = document.querySelector(s)?.closest('.panel, .card');   // shop cards pop in too
+        const panel = document.querySelector(s)?.closest('.panel, .card, [data-screen="over"]');   // shop cards pop in too
         return !panel || (!panel.classList.contains('locked') && panel.getAnimations().every((a) => a.playState === 'finished'));
     }, { polling: 50 }, selector);
     // A touch tap's click can arrive after tap() returns, so wait for the click itself.

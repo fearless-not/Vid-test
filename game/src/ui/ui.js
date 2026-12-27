@@ -43,17 +43,18 @@ export function createUI(actions) {
             for (const s of screens) s.hidden = s.dataset.screen !== name;
             $('#hud').hidden = !(name === 'hud' || name === 'pause' || (name === 'settings' && actions.inRun()));
             document.activeElement?.blur?.();
-            const panel = $('[data-screen="over"] .panel');
-            panel.classList.remove('locked');
+            const over = $('[data-screen="over"]');
             if (name === 'over') {
                 // Ignore frantic boost taps that arrive just as the run ends.
-                panel.classList.add('locked');
-                lockTimer = setTimeout(() => panel.classList.remove('locked'), 550);
+                over.classList.add('locked');
+                lockTimer = setTimeout(() => over.classList.remove('locked'), 550);
+            } else {
+                over.classList.remove('locked');
             }
         },
 
         confirm() {
-            if ($('[data-screen="over"] .panel.locked') && current === 'over') return;
+            if ($('[data-screen="over"].locked') && current === 'over') return;
             $(`[data-screen="${current}"] [data-primary]`)?.click();
         },
         navigate(dir) {
@@ -125,7 +126,6 @@ export function createUI(actions) {
             restart(el);
             bannerTimer = 2.4;
         },
-        frost(on) { $('#frost').hidden = !on; },
         popup(text, x, y, kind = '') {
             const el = document.createElement('div');
             el.className = `popup ${kind}`;
@@ -149,15 +149,13 @@ export function createUI(actions) {
             if (bannerTimer > 0 && (bannerTimer -= dt) <= 0) $('#banner').hidden = true;
         },
 
-        gameOver({ distance, height, earned, best, isRecord, total, affordable }) {
+        gameOver({ distance, earned, best, isRecord, total, affordable }) {
             $('#over-alert').hidden = !affordable;
             $('#over-distance').textContent = `${fmt(distance)} m`;
             $('#over-best').textContent = `${fmt(best)} m`;
-            $('#over-height').textContent = `${fmt(height)} m`;
             $('#over-coins').textContent = `+${fmt(earned)}`;
             $('#over-total').textContent = fmt(total);
             $('#over-record').hidden = !isRecord;
-            $('#over-title').textContent = isRecord ? 'New best! Down you went anyway.' : 'The sea caught you.';
         },
 
         settings(save) {

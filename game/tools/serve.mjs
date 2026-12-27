@@ -50,5 +50,5 @@ export function serve(port = 8080, home = '/') {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const port = Number(process.argv[2] || process.env.PORT || 8080);
     await serve(port, process.argv[3] || '/');
-    console.log(`Narly Aloft running at http://localhost:${port}`);
+    console.log(`NARLY running at http://localhost:${port}`);
 }

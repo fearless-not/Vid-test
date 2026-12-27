@@ -49,7 +49,7 @@ export function createWorldView(app, assets, particles, getVariant = () => 0) {
     }
 
     /**
-     * Everything hangs on a soft spring: it sways as NARLYA rushes past, rocks
+     * Everything hangs on a soft spring: it sways as NARLY rushes past, rocks
      * when a neighbour is struck, then settles. Purely visual.
      */
     let shocks = [];
@@ -81,7 +81,7 @@ export function createWorldView(app, assets, particles, getVariant = () => 0) {
 
     /** A soft cast shadow behind each thing, to lift it off the sky. */
     const drop = (x, y, size) => particles.quad(x + 0.45, y - 0.55, -1.6, size, '#0b1245', 0.3, 'glow');
-    /** How much something notices NARLYA coming: 0 far away, 1 nearly on it. */
+    /** How much something notices NARLY coming: 0 far away, 1 nearly on it. */
     const notice = (o, p) => Math.max(0, 1 - Math.hypot(o.x - p.x - 4, o.y - p.y) / 9);
 
     return {
@@ -105,8 +105,10 @@ export function createWorldView(app, assets, particles, getVariant = () => 0) {
                 const e = view(c.id, `c:${world}:${variant}:${c.w}`, () => cloudModel(assets, world, variant, c.w)).entity;
                 const since = c.squashedAt === undefined ? 9 : t - c.squashedAt;
                 const dip = since < 0.6 ? Math.sin(since * 16) * Math.exp(-since * 6) * 0.45 : 0;
-                e.setPosition(c.x, c.y - dip, 0);
-                e.setLocalScale(1 + dip * 0.3, 1 - dip * 0.5, 1);
+                const bob = Math.sin(t * 0.7 + c.id * 1.37) * 0.14;
+                e.setPosition(c.x, c.y - dip + bob, 0);
+                e.setLocalScale(1 + dip * 0.3 + Math.sin(t * 0.9 + c.id * 1.7) * 0.025, 1 - dip * 0.5 + Math.cos(t * 0.8 + c.id * 1.3) * 0.02, 1);
+                e.setEulerAngles(0, 0, Math.sin(t * 0.5 + c.id * 0.9) * 1.5);
                 mirror(e, c.x, c.y, c.w * 0.4);
                 // a fresh bounce makes the cloud shiver and shed little sparkles
                 if (since < 0.12 && since >= 0) for (let k = 0; k < 5; k++) particles.quad(c.x + (Math.random() - 0.5) * c.w, c.y + 0.6, -0.6, 0.5 + Math.random() * 0.5, '#ffffff', 0.85, 'glow');
