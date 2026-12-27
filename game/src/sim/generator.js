@@ -28,7 +28,7 @@ export function createGenerator(state, seed) {
     function trail(x, y, count) {
         for (let i = 0; i < count; i++) {
             const f = count === 1 ? 0.5 : i / (count - 1);
-            item('taco', x + i * 1.9, y + Math.sin(f * Math.PI) * 1.4);
+            item('taco', x + i * 2.9, y + Math.sin(f * Math.PI) * 1.4);
         }
     }
 
@@ -94,8 +94,8 @@ export function createGenerator(state, seed) {
         if (i < 1) return;
         if (under && y0 < LAYERS.seaFloor) return;
 
-        if (!opening && rng.chance((area === 'space' ? 0.17 : 0.13) + (early ? 0.17 : 0) - d * 0.06) * lean) {
-            const [x, y] = at(); trail(Math.min(x, x0 + CELL.w - 6), y, rng.int(1, early ? 5 : 3));
+        if (!opening && rng.chance((area === 'space' ? 0.17 : 0.13) + (early ? 0.04 : 0) - d * 0.06) * lean) {
+            const [x, y] = at(); trail(Math.min(x, x0 + CELL.w - 6), y, rng.int(1, early ? 3 : 3));
         }
         const owned = propsIn(area, true);
         if (!opening && rng.chance(Math.min(0.12, 0.05 + owned.length * 0.008) * (early ? 1.7 : 1) * (0.3 + 0.7 * lean))) {

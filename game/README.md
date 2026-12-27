@@ -1,7 +1,7 @@
-# Narly Aloft
+# NARLYA Aloft
 
 An endless 2.5D sky-bouncing arcade game built with **PlayCanvas** and plain JavaScript.
-Launch Narly, a neon-purple narwhal in goggles and a backwards cap, out of the sea and fly as far as you can:
+Launch NARLYA, a neon-purple narwhal in goggles and a backwards cap, out of the sea and fly as far as you can:
 tap to jump, eat tacos to earn more jumps, and bounce off clouds and silly objects.
 
 ## Run it
@@ -51,9 +51,9 @@ turn sideways. On Android, open the game in Chrome itself (not inside another ap
   Shield, Pearl Oyster, Starfish Magnet, Seahorse Dash and Sunken Chest.
 - **Speed:** the flight keeps getting faster the farther you go (announced every 250 m), while tacos, clouds and
   boosts grow scarcer.
-- **Splashdown:** hit the sea and Narly freezes in a block of ice above your distance, best and sand dollars.
+- **Splashdown:** hit the sea and NARLYA freezes in a block of ice above your distance, best and sand dollars.
 - **Shop:** every bounce object, vehicle and wearable sits in an ice cube with its price underneath. Tap a cube
-  to watch Narly try it out; tap the price to buy or wear it. Buying objects and vehicles adds them to the sky.
+  to watch NARLYA try it out; tap the price to buy or wear it. Buying objects and vehicles adds them to the sky.
   With the snorkel, hitting the sea takes you underwater once per flight.
 
 ## Design studio (approving new elements)
@@ -111,7 +111,7 @@ src/sim/                 game rules with no rendering (runs in Node)
   generator.js           endless world streaming and difficulty
   bot.js                 autopilot used by tests
 src/core/                save data, shop and rewards, audio synth, input
-src/render/              PlayCanvas models, Narly, the object catalogue, backdrops, particles
+src/render/              PlayCanvas models, NARLYA, the object catalogue, backdrops, particles
 src/ui/                  menus, HUD, shop, icons
 src/game.js              state machine and camera
 assets/thumbs/           shop pictures rendered from the 3D models (npm run thumbs)

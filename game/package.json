@@ -1,7 +1,7 @@
 {
-  "name": "narly-aloft",
+  "name": "narlya-aloft",
   "version": "1.0.0",
-  "description": "Narly Aloft: an endless sky-bouncing arcade game",
+  "description": "NARLYA Aloft: an endless sky-bouncing arcade game",
   "private": true,
   "type": "module",
   "scripts": {

@@ -98,7 +98,7 @@ export function createAudio(settings) {
         purchase: () => arpeggio([76, 83, 88, 95], 0.07, { type: 'triangle', dur: 0.25 }),
         freeze: () => { hiss({ dur: 0.45, from: 5200, to: 9000, vol: 0.5 }); arpeggio([96, 91, 100, 103], 0.04, { type: 'triangle', dur: 0.3, vol: 0.22 }); tone(180, { dur: 0.2, type: 'square', vol: 0.2, to: 60 }); },
         environment: () => arpeggio([60, 67, 74, 79], 0.14, { dur: 0.8, vol: 0.3, attack: 0.1 }),
-        /** Ice cracking as Narly freezes: a sharp shatter, a low thud and a cold hiss. */
+        /** Ice cracking as NARLYA freezes: a sharp shatter, a low thud and a cold hiss. */
         iceCrack: () => {
             for (const at of [0, 0.1, 0.24]) hiss({ at, dur: 0.09, from: 2000 + at * 6000, vol: 0.5 });
             tone(120, { at: 0.02, dur: 0.42, type: 'square', vol: 0.4, to: 42 });

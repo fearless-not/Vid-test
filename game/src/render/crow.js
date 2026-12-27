@@ -1,5 +1,5 @@
 /**
- * The crow as a little puppet with flapping wings, so it can loiter, spot Narly,
+ * The crow as a little puppet with flapping wings, so it can loiter, spot NARLYA,
  * rear back, stoop and climb away. It wears whichever crow design was approved.
  */
 import * as pc from '../../vendor/playcanvas.min.mjs';

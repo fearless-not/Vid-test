@@ -3,7 +3,8 @@
  * artwork. The background is identified as a FLAT region of near-corner-color
  * pixels reached by a border flood fill; the silhouette edge (high gradient)
  * stops the fill, so interior artwork — even white interiors — stays opaque.
- * Pure Node — no dependencies.
+ * Handles both RGB (flat white background) and RGBA (flat background baked
+ * into an opaque alpha channel) images. Pure Node — no dependencies.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import zlib from 'node:zlib';
@@ -92,7 +93,7 @@ function writePng(file, { width, height, data }) {
 }
 
 function sampleCorners(img) {
-    const { width, height, data, channels: ch } = img;
+    const { width, height, data } = img;
     // four corner patches — the border can also hold artistic white dust specks,
     // so corners are the reliable sample
     const patch = 40;
@@ -101,7 +102,7 @@ function sampleCorners(img) {
     for (const [cx, cy] of corners) {
         for (let y = 0; y < patch; y += 4) {
             for (let x = 0; x < patch; x += 4) {
-                const o = ((cy + y) * width + (cx + x)) * ch;
+                const o = ((cy + y) * width + (cx + x)) * img.channels;
                 chans[0].push(data[o]); chans[1].push(data[o + 1]); chans[2].push(data[o + 2]);
             }
         }
@@ -112,21 +113,27 @@ function sampleCorners(img) {
 
 function makeTransparent(file, { tol: tolIn = 16 } = {}) {
     const img = readPng(file);
-    if (img.channels !== 3) return { changed: false }; // already RGBA
-    const { width, height, data } = img;
-    const bg = sampleCorners(img);
-    const avgBg = (bg[0] + bg[1] + bg[2]) / 3;
-    const tol = tolIn;
-    // pull the sampled background statistics out of border regions that are
-    // reliably empty — the kite/blimp art touches edges, so corners only
-    const stride = width * 3;
-    const px = (i) => ({ r: data[i * 3], g: data[i * 3 + 1], b: data[i * 3 + 2] });
-    const bgLike = (i) => { const p = px(i); return Math.abs(p.r - bg[0]) <= tol && Math.abs(p.g - bg[1]) <= tol && Math.abs(p.b - bg[2]) <= tol; };
+    const { width, height, data, channels: ch } = img;
+    // RGBA artwork that is already mostly transparent (e.g. real 3D renders) is left alone.
+    if (ch === 4) {
+        let transparent = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] < 16) transparent++;
+        if (transparent / (width * height) > 0.5) return { changed: false };
+    }
+    // The background: a transparent pixel or any near-white/light-gray pixel.
+    // The silhouette edge (high gradient) stops the fill, so interior artwork —
+    // even white interiors — stays opaque.
+    const isBackground = (i) => {
+        const o = i * ch;
+        if (ch === 4 && data[o + 3] < 16) return true;
+        const r = data[o], g = data[o + 1], b = data[o + 2];
+        return r > 200 && g > 200 && b > 195;
+    };
     const background = new Uint8Array(width * height);
     const stack = [];
     const push = (i) => {
         if (background[i]) return;
-        if (!bgLike(i)) return;
+        if (!isBackground(i)) return;
         background[i] = 1;
         stack.push(i);
     };
@@ -173,9 +180,9 @@ function makeTransparent(file, { tol: tolIn = 16 } = {}) {
     }
     const out = Buffer.alloc(width * height * 4);
     for (let i = 0; i < width * height; i++) {
-        const o4 = i * 4, o3 = i * 3;
+        const o4 = i * 4, o = i * ch;
         if (background[i]) { out[o4 + 3] = 0; continue; }
-        out[o4] = data[o3]; out[o4 + 1] = data[o3 + 1]; out[o4 + 2] = data[o3 + 2]; out[o4 + 3] = 255;
+        out[o4] = data[o]; out[o4 + 1] = data[o + 1]; out[o4 + 2] = data[o + 2]; out[o4 + 3] = 255;
     }
     return { changed: true, width, height, data: out };
 }
@@ -185,9 +192,6 @@ const files = readdirSync(thumbs).filter((f) => f.endsWith('.png'));
 let done = 0, skipped = 0;
 for (const f of files) {
     const file = path.join(thumbs, f);
-    // white-beard artist (gnome): plain-RGB with a white interior that cannot be
-    // distinguished from the background by color — left as-is.
-    if (f === 'gnome.png') { skipped++; continue; }
     const res = makeTransparent(file);
     if (!res.changed) { skipped++; if (Number(process.env.DEBUG_SKIP)) console.log('skipped:', f, res.reason); continue; }
     writePng(file, res);

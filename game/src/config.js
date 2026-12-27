@@ -16,7 +16,7 @@ export const PHYSICS = {
     radius: 0.85,
     seaLevel: 0,
     step: 1 / 120,
-    launchVelocity: 30,       // bursting out of the sea at the start, more upward
+    launchVelocity: 40,       // bursting out of the sea at the start: a big leap over the waterline
     startSnacks: 4,
     maxSnacks: 12
 };
