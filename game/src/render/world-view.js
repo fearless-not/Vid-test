@@ -49,7 +49,7 @@ export function createWorldView(app, assets, particles, getVariant = () => 0) {
     }
 
     /**
-     * Everything hangs on a soft spring: it sways as Narly rushes past, rocks
+     * Everything hangs on a soft spring: it sways as NARLYA rushes past, rocks
      * when a neighbour is struck, then settles. Purely visual.
      */
     let shocks = [];
@@ -81,7 +81,7 @@ export function createWorldView(app, assets, particles, getVariant = () => 0) {
 
     /** A soft cast shadow behind each thing, to lift it off the sky. */
     const drop = (x, y, size) => particles.quad(x + 0.45, y - 0.55, -1.6, size, '#0b1245', 0.3, 'glow');
-    /** How much something notices Narly coming: 0 far away, 1 nearly on it. */
+    /** How much something notices NARLYA coming: 0 far away, 1 nearly on it. */
     const notice = (o, p) => Math.max(0, 1 - Math.hypot(o.x - p.x - 4, o.y - p.y) / 9);
 
     return {

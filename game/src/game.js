@@ -52,7 +52,7 @@ export function createGame(app, canvas) {
     const fall = { y: 0, vy: 0 };
     const autopilot = { bot: null };
     let mount = null, scramble = 0, wake = 0, shopItem = null, iced = false, words = 0;
-    // Where he lands, Narly is frozen into a block of ice.
+    // Where he lands, NARLYA is frozen into a block of ice.
     const icePane = assets.vertexMaterial({ gloss: 0.92, specular: 0.55, glow: 0.55, opacity: 0.54, fog: false });
     const ice = assets.model('sky:icecube', (b) => b.rbox((p) => (p[1] > 1.2 ? '#ffffff' : p[1] < -1 ? '#8fd8f2' : '#d4f4ff'), 4.7, 3.5, 2.8, {}, 0.22), icePane);
     const frost = assets.model('sky:frost', (b) => {
@@ -107,7 +107,7 @@ export function createGame(app, canvas) {
         }
     }
 
-    /** Portals shuffle Narly's outfit for a few seconds. */
+    /** Portals shuffle NARLYA's outfit for a few seconds. */
     function shuffleOutfit() {
         const bySlot = {};
         for (const w of WEARABLES) (bySlot[w.slot] ||= []).push(w.id);
@@ -116,7 +116,7 @@ export function createGame(app, canvas) {
         scramble = 7;
     }
 
-    /** Show (or hide) the vehicle under Narly. */
+    /** Show (or hide) the vehicle under NARLYA. */
     function setMount(id) {
         mount?.destroy();
         mount = id ? elementModel(assets, id) : null;
@@ -521,7 +521,7 @@ export function createGame(app, canvas) {
     function trail() {
         const p = run.player;
         if (run.rush > 0 || p.bonus > 6 || p.vx > 23) {
-            // A fluent ribbon arc streaming behind Narly — one smooth sweep of colour, not stacked squares.
+            // A fluent ribbon arc streaming behind NARLYA — one smooth sweep of colour, not stacked squares.
             const ribbon = ['#8a63ff', '#3ab8ff', '#4ce07a', '#ffe93a', '#ff9a2e'];
             for (let i = 0; i < 4; i++) {
                 const x = p.x - 0.9 - i * 1.55;
@@ -564,7 +564,7 @@ export function createGame(app, canvas) {
         return { height, width, x: p.x + width * (0.5 - fx), y: p.y - height * (0.5 - fy) };
     }
 
-    /** Results: place the frozen Narly exactly where the screen layout leaves room for him. */
+    /** Results: place the frozen NARLYA exactly where the screen layout leaves room for him. */
     function tallyView(p) {
         const w = window.innerWidth, h = window.innerHeight, aspect = w / h;
         const box = document.getElementById('over-ice').getBoundingClientRect();

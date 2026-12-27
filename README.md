@@ -1,6 +1,6 @@
 # Vid-test
 
-The game **Narly Aloft** lives in [`game/`](game/README.md).
+The game **NARLYA Aloft** lives in [`game/`](game/README.md).
 
 ```bash
 cd game && node tools/serve.mjs   # http://localhost:8080

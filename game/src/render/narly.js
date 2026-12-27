@@ -1,4 +1,4 @@
-/** Narly: the flying neon-purple narwhal. An original procedural hero with animation and wearables. */
+/** NARLYA: the flying neon-purple narwhal. An original procedural hero with animation and wearables. */
 import * as pc from '../../vendor/playcanvas.min.mjs';
 import { BOLT, catmull, mixHex, starOutline } from './geometry.js';
 import { variantify } from '../core/variants.js';
