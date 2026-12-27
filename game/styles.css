@@ -10,6 +10,9 @@ body { font-family: 'Fredoka', ui-rounded, system-ui, sans-serif; font-weight: 5
 svg { width: 100%; height: 100%; display: block; }
 i[data-icon] { width: 1.35em; height: 1.35em; display: inline-block; flex: none; }
 #loading { position: fixed; inset: 0; display: grid; place-content: center; color: #fff; font-size: 22px; text-align: center; padding: 24px; }
+#loading .loading-box b { font-size: 28px; letter-spacing: .02em; }
+#loading .loading-box small { display: inline-block; margin-top: 10px; max-width: 86vw; line-height: 1.4; color: #ffd76a; font-size: 14px; word-break: break-word; }
+#loading .loading-hint { display: inline-block; margin-top: 14px; max-width: 72vw; opacity: .75; font-size: 15px; line-height: 1.5; }
 
 button { font: inherit; font-weight: 700; color: var(--ink); background: var(--cream); border: 0; border-radius: 18px; padding: 0 20px; min-height: 50px; font-size: 18px; cursor: pointer; box-shadow: 0 5px 0 rgba(35,48,102,.3), inset 0 -3px 0 rgba(35,48,102,.08); transition: transform .08s, filter .15s; }
 button:hover:not(:disabled) { filter: brightness(1.06); translate: 0 -1px; }
