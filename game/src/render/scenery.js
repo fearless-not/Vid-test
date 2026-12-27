@@ -4,6 +4,8 @@
  * bright on top, pale cool blue underneath, with a soft cool-grey belly below.
  * Three shapes — wide / cumulus / stacked — all share the same white body.
  */
+import { mixHex } from './geometry.js';
+
 /** [lit crown, body, cool underside] — near-white with a world-tinted cool belly */
 const CLOUDS = {
     harbour: ['#ffffff', '#f2f8ff', '#c3d9ef'],
