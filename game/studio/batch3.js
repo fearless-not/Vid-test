@@ -17,7 +17,7 @@ const bubbles = (b, list) => list.forEach(([x, y, r]) => { sp(b, '#d8fbff', r, [
 export const BATCH = [];
 const element = (id, name, fam, ...designs) => BATCH.push({ id, name, family: fam, current: null, designs });
 
-// ================================================================ enemies (they swim left, towards Narly)
+// ================================================================ enemies (they swim left, towards NARLY)
 const shark = (b, top, belly, hammer) => {
     b.loft((p) => (p[1] < -0.05 ? belly : top), [[-1.35, 0.1, 0.06, 0.1], [-1.0, 0, 0.36, 0.3], [-0.35, -0.02, 0.56, 0.45], [0.45, 0.02, 0.4, 0.34], [1.05, 0.08, 0.14, 0.14], [1.25, 0.1, 0.04, 0.05]], {});
     b.blade(top, [[-0.3, 0.4], [0.15, 1.15], [0.35, 1.05], [0.4, 0.35]], 0.14, {});

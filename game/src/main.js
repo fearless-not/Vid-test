@@ -13,5 +13,5 @@ try {
     loading.hidden = true;
 } catch (error) {
     console.error(error);
-    loading.textContent = 'Sorry, NARLYA Aloft needs a browser with WebGL to fly.';
+    loading.textContent = 'Sorry, NARLY needs a browser with WebGL to fly.';
 }

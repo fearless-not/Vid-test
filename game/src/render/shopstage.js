@@ -1,8 +1,8 @@
 /**
- * The shop stage: NARLYA floats on the left in a bright sky while ice-cube items
+ * The shop stage: NARLY floats on the left in a bright sky while ice-cube items
  * float in a panel on the right. Donuts and clouds drift around the frame.
  * Bouncers are bounced on, rides are ridden, outfits are modelled.
- * Drag across NARLYA to turn him.
+ * Drag across NARLY to turn him.
  */
 import { donut } from './intro.js';
 import { cloudModel } from './scenery.js';
@@ -63,7 +63,7 @@ export function createShopStage(app, assets, particles, canvas) {
             }
             if (Math.random() < dt * 6) particles.emit({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 4.5, z: 0.5, size: 0.3, life: 1, color: '#ffffff', shape: 'star', grow: -0.3 });
 
-            if (!item || item.kind === 'wear') {            // NARLYA models it
+            if (!item || item.kind === 'wear') {            // NARLY models it
                 hero.setPosition(x, y + Math.sin(time * 2) * 0.18, 0);
                 hero.setLocalScale(1.5, 1.5, 1.5);
                 hero.setEulerAngles(0, turn, Math.sin(time * 1.3) * 5);
@@ -84,7 +84,7 @@ export function createShopStage(app, assets, particles, canvas) {
                 if (Math.random() < dt * 20) particles.emit({ x: x - 2.2, y: y - 1.2 + Math.random(), z: -0.5, vx: -5, size: 0.2, life: 0.6, color: '#d8fbff', shape: 'ring' });
                 return;
             }
-            // a bouncer: NARLYA drops onto it again and again to show the spring
+            // a bouncer: NARLY drops onto it again and again to show the spring
             const cycle = (time % 1.7) / 1.7;
             const height = Math.sin(cycle * Math.PI) * 1.5;
             const squash = cycle < 0.14 ? Math.sin((cycle / 0.14) * Math.PI) * 0.3 : 0;

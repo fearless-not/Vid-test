@@ -75,16 +75,36 @@ export function createEnvironment(app, assets, camera, particles) {
     sheet.width = 1024; sheet.height = 576;
     {
         const g = sheet.getContext('2d');
+        // bright teal sky with soft swirling bands
         const wash = g.createLinearGradient(0, 0, 0, 576);
-        wash.addColorStop(0, '#22335c'); wash.addColorStop(0.5, '#31567e'); wash.addColorStop(1, '#16344f');
+        wash.addColorStop(0, '#4ed6ee'); wash.addColorStop(0.55, '#0fa8c9'); wash.addColorStop(1, '#0a6f8a');
         g.fillStyle = wash; g.fillRect(0, 0, 1024, 576);
-        // a cold sheet of ice: frost bands drifting across the dark water
-        for (let i = 0; i < 18; i++) {
-            const y = 30 + i * 32 + Math.sin(i * 2.3) * 19, x = (i * 397) % 1024 - 200, len = 240 + ((i * 131) % 460);
-            g.strokeStyle = i % 3 ? 'rgba(210,235,255,0.10)' : 'rgba(6,28,52,0.3)';
-            g.lineWidth = 6 + ((i * 5) % 15); g.lineCap = 'round';
+        for (let i = 0; i < 7; i++) {
+            const y = 70 + i * 40, amp = 10 + (i % 3) * 9;
+            g.fillStyle = `rgba(255,255,255,${0.05 + i * 0.014})`;
             g.beginPath();
-            for (let k = 0; k <= 20; k++) g.lineTo(x + (len * k) / 20, y + Math.sin(k * 0.55 + i) * 10);
+            g.moveTo(0, y);
+            for (let x = 0; x <= 1024; x += 32) g.lineTo(x, y + Math.sin(x * 0.0055 + i * 1.7) * amp);
+            g.lineTo(1024, y + 62); g.lineTo(0, y + 62); g.closePath(); g.fill();
+        }
+        // scattered white motes
+        for (let i = 0; i < 22; i++) {
+            const x = (i * 431.7) % 1024, y = (i * 173.3) % 430 + 10;
+            g.fillStyle = `rgba(255,255,255,${0.35 + (i % 4) * 0.14})`;
+            g.beginPath(); g.arc(x, y, 3 + (i % 3) * 2.2, 0, Math.PI * 2); g.fill();
+        }
+        // dark wavy water at the bottom, with bright crests
+        const rows = 4;
+        const shades = ['#0b87a4', '#085f7c', '#064a66', '#043349'];
+        for (let r = 0; r < rows; r++) {
+            const y0 = 372 + r * 52;
+            g.fillStyle = shades[r];
+            g.beginPath();
+            g.moveTo(0, y0);
+            for (let x = 0; x <= 1024; x += 20) g.lineTo(x, y0 + Math.sin(x * 0.009 + r * 2.3) * 15);
+            g.lineTo(1024, 576); g.lineTo(0, 576); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(225,252,255,0.55)'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath();
+            for (let x = 0; x <= 1024; x += 20) { const y = y0 + Math.sin(x * 0.009 + r * 2.3) * 15; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
             g.stroke();
         }
     }
