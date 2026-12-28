@@ -93,19 +93,23 @@ export function createEnvironment(app, assets, camera, particles) {
             g.fillStyle = `rgba(255,255,255,${0.35 + (i % 4) * 0.14})`;
             g.beginPath(); g.arc(x, y, 3 + (i % 3) * 2.2, 0, Math.PI * 2); g.fill();
         }
-        // bright wavy sea at the bottom, with crisp white crests
-        const rows = 4;
-        const shades = ['#2bb4d6', '#1a9ebd', '#1187a8', '#0e6d8c'];
-        for (let r = 0; r < rows; r++) {
-            const y0 = 376 + r * 46;
-            g.fillStyle = shades[r];
+        // dark teal rollers at the bottom, with crisp white scalloped crests
+        const rows = [
+            { y0: 368, amp: 13, fill: '#22b2d3', crest: null },
+            { y0: 418, amp: 16, fill: '#0d7595', crest: 'rgba(235,253,255,0.42)' },
+            { y0: 472, amp: 14, fill: '#07374c', crest: 'rgba(235,253,255,0.68)' }
+        ];
+        for (const row of rows) {
+            g.fillStyle = row.fill;
             g.beginPath();
-            g.moveTo(0, y0);
-            for (let x = 0; x <= 1024; x += 20) g.lineTo(x, y0 + Math.sin(x * 0.009 + r * 2.3) * 14);
+            g.moveTo(0, row.y0);
+            for (let x = 0; x <= 1024; x += 16) g.lineTo(x, row.y0 + Math.sin(x * 0.0075 + row.y0) * row.amp);
             g.lineTo(1024, 576); g.lineTo(0, 576); g.closePath(); g.fill();
-            g.strokeStyle = 'rgba(235,253,255,0.62)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath();
-            for (let x = 0; x <= 1024; x += 20) { const y = y0 + Math.sin(x * 0.009 + r * 2.3) * 15; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
-            g.stroke();
+            if (row.crest) {
+                g.strokeStyle = row.crest; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath();
+                for (let x = 0; x <= 1024; x += 16) { const y = row.y0 + Math.sin(x * 0.0075 + row.y0) * row.amp; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+                g.stroke();
+            }
         }
     }
     const sheetTexture = new pc.Texture(device, { width: 1024, height: 576, format: pc.PIXELFORMAT_RGBA8, mipmaps: true, addressU: pc.ADDRESS_CLAMP_TO_EDGE, addressV: pc.ADDRESS_CLAMP_TO_EDGE });
