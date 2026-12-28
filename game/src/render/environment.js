@@ -51,7 +51,7 @@ export function createEnvironment(app, assets, camera, particles) {
     const quad = new pc.Mesh(device);
     quad.setPositions([-0.5, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 0]);
     quad.setNormals([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
-    quad.setUvs(0, [0, 0, 1, 0, 0, 1, 1, 1]);
+    quad.setUvs(0, [0, 1, 1, 1, 0, 0, 1, 0]);
     quad.setIndices([0, 1, 2, 2, 1, 3]);
     quad.update();
     quad.incRefCount();
@@ -75,17 +75,17 @@ export function createEnvironment(app, assets, camera, particles) {
     sheet.width = 1024; sheet.height = 576;
     {
         const g = sheet.getContext('2d');
-        // bright teal sky with soft swirling bands
+        // bright, open cyan sky with soft swirling white bands
         const wash = g.createLinearGradient(0, 0, 0, 576);
-        wash.addColorStop(0, '#4ed6ee'); wash.addColorStop(0.55, '#0fa8c9'); wash.addColorStop(1, '#0a6f8a');
+        wash.addColorStop(0, '#62e0f7'); wash.addColorStop(0.42, '#31c6e4'); wash.addColorStop(1, '#14a3c6');
         g.fillStyle = wash; g.fillRect(0, 0, 1024, 576);
         for (let i = 0; i < 7; i++) {
-            const y = 70 + i * 40, amp = 10 + (i % 3) * 9;
-            g.fillStyle = `rgba(255,255,255,${0.05 + i * 0.014})`;
+            const y = 40 + i * 42, amp = 12 + (i % 3) * 10;
+            g.fillStyle = `rgba(255,255,255,${0.06 + i * 0.016})`;
             g.beginPath();
             g.moveTo(0, y);
             for (let x = 0; x <= 1024; x += 32) g.lineTo(x, y + Math.sin(x * 0.0055 + i * 1.7) * amp);
-            g.lineTo(1024, y + 62); g.lineTo(0, y + 62); g.closePath(); g.fill();
+            g.lineTo(1024, y + 66); g.lineTo(0, y + 66); g.closePath(); g.fill();
         }
         // scattered white motes
         for (let i = 0; i < 22; i++) {
@@ -93,17 +93,17 @@ export function createEnvironment(app, assets, camera, particles) {
             g.fillStyle = `rgba(255,255,255,${0.35 + (i % 4) * 0.14})`;
             g.beginPath(); g.arc(x, y, 3 + (i % 3) * 2.2, 0, Math.PI * 2); g.fill();
         }
-        // dark wavy water at the bottom, with bright crests
+        // bright wavy sea at the bottom, with crisp white crests
         const rows = 4;
-        const shades = ['#0b87a4', '#085f7c', '#064a66', '#043349'];
+        const shades = ['#2bb4d6', '#1a9ebd', '#1187a8', '#0e6d8c'];
         for (let r = 0; r < rows; r++) {
-            const y0 = 372 + r * 52;
+            const y0 = 376 + r * 46;
             g.fillStyle = shades[r];
             g.beginPath();
             g.moveTo(0, y0);
-            for (let x = 0; x <= 1024; x += 20) g.lineTo(x, y0 + Math.sin(x * 0.009 + r * 2.3) * 15);
+            for (let x = 0; x <= 1024; x += 20) g.lineTo(x, y0 + Math.sin(x * 0.009 + r * 2.3) * 14);
             g.lineTo(1024, 576); g.lineTo(0, 576); g.closePath(); g.fill();
-            g.strokeStyle = 'rgba(225,252,255,0.55)'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath();
+            g.strokeStyle = 'rgba(235,253,255,0.62)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath();
             for (let x = 0; x <= 1024; x += 20) { const y = y0 + Math.sin(x * 0.009 + r * 2.3) * 15; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
             g.stroke();
         }

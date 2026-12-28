@@ -538,16 +538,28 @@ export function createGame(app, canvas) {
 
     function distanceFor(height) { return height / 2 / Math.tan((FOV / 2) * pc.math.DEG_TO_RAD); }
 
-    /** Camera framing for gameplay: see far enough ahead in portrait, and follow up or down. */
+    /**
+     * Camera framing for gameplay. The player climbs up, so while he rises the camera
+     * looks *up* ahead of him — more sky in frame, player tucked toward the bottom —
+     * so a big launch never shoots him out of view. When he falls, the camera looks
+     * slightly down at what's coming, and it never lets him leave the frame.
+     */
     function gameView(p) {
         const aspect = window.innerWidth / window.innerHeight;
         const height = Math.max(24, 19 / aspect) * (run?.ride ? 1.2 : 1);
         const width = height * aspect;
-        const lead = run && run.started && p.vy < 0 ? 0.1 : 0.2;
-        const y = run?.underwater ? Math.min(5 - height / 2, p.y + height * 0.12)
-            : run?.started ? Math.max(height / 2 - 3.5, p.y - height * lead)
-            : p.y + height * 0.08; // waiting deep under the waves
-        return { height, width, dist: distanceFor(height), x: p.x + width * 0.23, y };
+        const dist = distanceFor(height);
+        const floor = height / 2 - 3.5;
+        if (run?.underwater) {
+            return { height, width, dist, x: p.x + width * 0.23, y: Math.min(5 - height / 2, p.y + height * 0.12) };
+        }
+        if (!run?.started) {
+            return { height, width, dist, x: p.x + width * 0.23, y: p.y + height * 0.08 };   // waiting deep under the waves
+        }
+        const rising = p.vy > 1;
+        const lead = rising ? 0.30 : -0.10;   // camera above player (look up) when rising
+        const y = Math.max(floor, p.y + height * lead);
+        return { height, width, dist, x: p.x + width * 0.23, y };
     }
 
     /** Close-up framing for menu and shop; fx/fy are where the creature sits on screen. */
@@ -592,7 +604,14 @@ export function createGame(app, canvas) {
         // Horizontal position is tracked as an offset so the player never drifts out of frame at speed.
         view.offset = view.offset === undefined ? target.x - p.x : view.offset + (target.x - p.x - view.offset) * k;
         view.x = p.x + view.offset;
-        view.y += (target.y - view.y) * (instant ? 1 : 1 - Math.exp(-(staged ? 5 : 4) * dt));
+        // Follow the player tightly — faster when he's moving, and never let him
+        // leave the frame, even at the top of a big jump.
+        const vrate = staged ? 5 : mode === 'play' ? 4 + Math.min(14, Math.abs(p.vy) * 0.4) : 4;
+        view.y += (target.y - view.y) * (instant ? 1 : 1 - Math.exp(-vrate * dt));
+        if (mode === 'play' && !instant) {
+            const half = view.height / 2 - 1.6;
+            view.y = Math.max(p.y - half, Math.min(view.y, p.y + half));
+        }
         view.dist = distanceFor(view.height);
         shake *= Math.exp(-6 * dt);
         const s = store.data.settings.shake && mode !== 'paused' && mode !== 'over' ? shake : 0;
@@ -691,7 +710,7 @@ export function createGame(app, canvas) {
             happy: run.rush > 0 || mode === 'shop' || mode === 'menu', spin: run.spin, riding: !!run.ride
         });
         if (still) creature.root.setEulerAngles(0, -12, -16);
-        stage.update(dt, clock, { on: mode === 'shop', x: p.x, y: SHOP_DEPTH, item: shopItem, preview, creature });
+        stage.update(dt, clock, { on: mode === 'shop', view, x: p.x, y: SHOP_DEPTH, item: shopItem, preview, creature });
         intro.update(dt, clock, { on: mode === 'menu', view, creature, x: p.x, y: 6 });
         // auras for the underwater power-ups
         if (mode === 'play' && run.shield) {
